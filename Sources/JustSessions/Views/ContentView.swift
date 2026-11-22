@@ -8,7 +8,8 @@ struct ContentView: View {
     @StateObject private var storeHolder: StoreHolder
     private var store: ConversationStore { storeHolder.store }
     @State private var searchText = ""
-    @State private var recencyFilter: SessionRecencyFilter = .all
+    /// Agent platform: each window opens on the past week's sessions; the filter menu switches to all of them.
+    @State private var recencyFilter: SessionRecencyFilter = .recent
     @State private var providerFilter: ConversationProviderFilter = .all
     @State private var statusFilter: SessionStatusFilter = .all
     @State private var archiveFilter: SessionArchiveFilter = .hideArchived
