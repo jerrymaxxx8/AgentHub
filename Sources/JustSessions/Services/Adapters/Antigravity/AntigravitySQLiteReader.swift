@@ -75,17 +75,9 @@ enum AntigravitySQLiteReader {
         return stepResult == SQLITE_DONE ? summaries : nil
     }
 
+    /// Also an idle conversation's file, which Antigravity left without its `-shm`; see `AntigravityDatabase.openForReading`.
     private static func openReadOnly(_ file: URL) -> OpaquePointer? {
-        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        var database: OpaquePointer?
-        guard sqlite3_open_v2(file.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let database else {
-            if let database { sqlite3_close(database) }
-            return nil
-        }
-        // Antigravity keeps these files in rollback-journal mode, so a read that starts while the CLI commits a step
-        // finds them locked. Without a wait, a busy conversation would drop out of the list until the next refresh.
-        sqlite3_busy_timeout(database, 2_000)
-        return database
+        AntigravityDatabase.openForReading(file)
     }
 
     private static func firstText(in database: OpaquePointer, query: String) -> String? {
