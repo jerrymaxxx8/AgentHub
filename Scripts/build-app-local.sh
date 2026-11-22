@@ -3,6 +3,8 @@ set -euo pipefail
 
 project_directory="${0:A:h:h}"
 cd "$project_directory"
+# Local build without Xcode: the official v1.3.4 build's compiled resources and tmux runtime, kept beside the repo.
+official_resources="${AGENT_PLATFORM_OFFICIAL_RESOURCES:-${project_directory:h}/build-support/official-resources}"
 # The release workflow sets APP_VERSION from the tag and APP_BUILD_NUMBER from its run. A local build shows the commit
 # it was built from, such as 1.1.0-3-gf45492c, read before this script generates any files. Its build number 0 is
 # older than every release, so Check for updates still offers the latest one, but automatic checks are off by default:
@@ -78,7 +80,7 @@ cp -f "$project_directory/Sources/JustSessions/Resources/Fonts/SymbolsNerdFontMo
 # Assets.car carries the light, dark and tinted icons for macOS 26; older macOS falls back to AppIcon.icns.
 cp -f "$project_directory/Branding/Assets.car" "$app_directory/Contents/Resources/Assets.car"
 cp -f "$project_directory/Branding/AppIcon.icns" "$app_directory/Contents/Resources/AppIcon.icns"
-tmux_runtime_directory="$HOME/agent_bin/agent-platform-build-20261122/official-resources/Tmux"
+tmux_runtime_directory="$official_resources/Tmux"
 ditto "$tmux_runtime_directory" "$app_directory/Contents/Resources/Tmux"
 sparkle_framework="$project_directory/.build/artifacts/Sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
 if [[ ! -d "$sparkle_framework" ]]; then
@@ -124,7 +126,6 @@ plutil -replace CFBundleIdentifier -string "local.agent-platform" "$info_plist"
 plutil -replace SUFeedURL -string "https://updates.invalid/appcast.xml" "$info_plist"
 plutil -replace SUEnableAutomaticChecks -bool false "$info_plist"
 # Local build without Xcode: reuse the official v1.3.4 build's compiled Metal shader and Ghostty translations.
-official_resources="$HOME/agent_bin/agent-platform-build-20261122/official-resources"
 ditto "$official_resources/SwiftTerm_SwiftTerm.bundle" "$app_directory/Contents/Resources/SwiftTerm_SwiftTerm.bundle"
 for official_lproj in "$official_resources"/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/*.lproj; do
     ditto "$official_lproj" "$app_directory/Contents/Resources/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/${official_lproj:t}"
