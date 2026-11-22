@@ -72,6 +72,7 @@ cp -f "$project_directory/.build/checkouts/DisplayLink/LICENSE" "$app_directory/
 # Everything Ghostty's prebuilt library links; see Branding/ThirdParty/Ghostty/README.md.
 ditto "$project_directory/Branding/ThirdParty/Ghostty" "$app_directory/Contents/Resources/Ghostty-Licenses"
 cp -f "$project_directory/Branding/ThirdParty/Octicons/LICENSE" "$app_directory/Contents/Resources/Octicons-LICENSE.txt"
+cp -f "$project_directory/Sources/CZstd/LICENSE" "$app_directory/Contents/Resources/zstd-LICENSE.txt"
 # The font itself ships in the resource bundle above; keep its license with the other third-party licenses.
 cp -f "$project_directory/Sources/JustSessions/Resources/Fonts/SymbolsNerdFontMono-LICENSE.txt" "$app_directory/Contents/Resources/SymbolsNerdFontMono-LICENSE.txt"
 # Assets.car carries the light, dark and tinted icons for macOS 26; older macOS falls back to AppIcon.icns.

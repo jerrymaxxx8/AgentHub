@@ -4,6 +4,9 @@ enum JSONLinesReader {
     /// Calls `body` with each non-empty line, reading in chunks so a large session file is never loaded at once.
     /// Throws `CancellationError` between chunks when the calling task is cancelled.
     static func forEachLine(in file: URL, chunkSize: Int = 1 << 20, _ body: (Data) throws -> Void) throws {
+        if CodexCompressedRollout.isCompressed(file) {
+            return try CodexCompressedRollout.forEachLine(in: file, body)
+        }
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
         var buffer = Data()
@@ -33,6 +36,10 @@ enum JSONLinesReader {
         chunkSize: Int = 65_536,
         _ body: (Data) -> Bool
     ) {
+        if CodexCompressedRollout.isCompressed(file) {
+            for line in leadingLines(in: file, maximumByteCount: maximumByteCount) where !body(line) { return }
+            return
+        }
         guard let handle = try? FileHandle(forReadingFrom: file) else { return }
         defer { try? handle.close() }
         var buffer = Data()
@@ -58,6 +65,9 @@ enum JSONLinesReader {
     /// The non-empty lines in the first `maximumByteCount` bytes of `file`, or none when it cannot be read. The last
     /// line may be cut off at the limit.
     static func leadingLines(in file: URL, maximumByteCount: Int) -> [Data] {
+        if CodexCompressedRollout.isCompressed(file) {
+            return nonEmptyLines(in: CodexCompressedRollout.leadingBytes(of: file, maximumByteCount: maximumByteCount) ?? Data())
+        }
         do {
             let handle = try FileHandle(forReadingFrom: file)
             defer { try? handle.close() }

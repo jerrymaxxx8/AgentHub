@@ -20,6 +20,7 @@ let package = Package(
         .executableTarget(
             name: "JustSessions",
             dependencies: [
+                "CZstd",
                 .product(name: "Sparkle", package: "Sparkle"),
                 .product(name: "SwiftTerm", package: "SwiftTerm"),
                 .product(name: "GhosttyTerminal", package: "libghostty-spm"),
@@ -29,6 +30,15 @@ let package = Package(
             // bundle's top level, with either build system.
             resources: [.process("Resources/Localization"), .copy("Resources/ReleaseNotes"), .copy("Resources/Fonts"), .process("Resources/Guides")],
             linkerSettings: [.linkedLibrary("sqlite3"), .linkedLibrary("z")]
+        ),
+        // zstd's decompressor, for the rollout files Codex compresses to `.jsonl.zst`; see Sources/CZstd/include/CZstd.h.
+        .target(
+            name: "CZstd",
+            exclude: ["LICENSE"],
+            cSettings: [
+                .define("ZSTD_DISABLE_ASM"),
+                .define("ZSTD_LEGACY_SUPPORT", to: "0"),
+            ]
         ),
         .testTarget(
             name: "JustSessionsTests",

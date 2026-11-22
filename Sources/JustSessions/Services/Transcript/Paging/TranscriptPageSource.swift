@@ -52,7 +52,8 @@ actor TranscriptPageSource {
             guard let sessionID else { throw OpenCodeDatabaseError.unreadable }
             return try OpenCodeTranscriptPageSource.read(file, sessionID: sessionID, request: request, limits: limits)
         }
-        let handle = try FileHandle(forReadingFrom: file)
+        let readFile = CodexCompressedRollout.isCompressed(file) ? try CodexCompressedRollout.decompressedCopy(of: file) : file
+        let handle = try FileHandle(forReadingFrom: readFile)
         defer { try? handle.close() }
         let fingerprint = try TranscriptFileFingerprint(handle: handle)
         let previousPiRecords = piRecordIndices

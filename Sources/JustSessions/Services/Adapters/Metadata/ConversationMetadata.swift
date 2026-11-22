@@ -16,6 +16,11 @@ enum ConversationMetadata {
     }
 
     static func firstLine(of file: URL, maxBytes: Int = 65_536, requiresRegularFile: Bool = false) -> [String: Any]? {
+        if CodexCompressedRollout.isCompressed(file) {
+            guard let data = CodexCompressedRollout.leadingBytes(of: file, maximumByteCount: maxBytes),
+                  let newline = data.firstIndex(of: UInt8(ascii: "\n")) else { return nil }
+            return object(from: Data(data[..<newline]))
+        }
         let handle: FileHandle
         if requiresRegularFile {
             // Checking the URL then opening it can still block if a file is replaced by a FIFO between those calls.

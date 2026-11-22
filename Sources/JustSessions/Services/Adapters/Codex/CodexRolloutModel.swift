@@ -13,6 +13,7 @@ enum CodexRolloutModel {
 
     /// Nil when the file has no `turn_context` naming a model, or can't be read.
     static func latest(in file: URL) -> SessionModel? {
+        if CodexCompressedRollout.isCompressed(file) { return latest(inCompressed: file) }
         guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
         defer { try? handle.close() }
         guard let size = try? handle.seekToEnd(), size > 0 else { return nil }
@@ -31,6 +32,20 @@ enum CodexRolloutModel {
             searchEnd = chunkStart
         }
         return nil
+    }
+
+    /// A compressed file can't be read from its end, so it is read from the start, once: the summary cache keeps the
+    /// result while the file stays the same, and Codex compresses only the files of idle threads.
+    private static func latest(inCompressed file: URL) -> SessionModel? {
+        var latest: SessionModel?
+        try? CodexCompressedRollout.forEachLine(in: file) { line in
+            guard line.range(of: marker) != nil,
+                  let record = ConversationMetadata.object(from: line),
+                  record["type"] as? String == "turn_context",
+                  let payload = record["payload"] as? [String: Any] else { return }
+            latest = SessionModel(id: payload["model"] as? String, effort: payload["effort"] as? String)
+        }
+        return latest
     }
 
     /// The model named by the `turn_context` line holding the byte at `offset`.

@@ -20,8 +20,7 @@ struct CodexConversationDeletion {
         let sessionsDirectory = codexDirectory.appendingPathComponent("sessions").standardizedFileURL
         guard conversation.provider == .codex,
               ConversationMetadata.isValidSessionID(conversation.sessionID),
-              sourceFile.pathExtension == "jsonl",
-              sourceFile.lastPathComponent.hasPrefix("rollout-"),
+              CodexCompressedRollout.isRolloutFile(sourceFile),
               sourceFile.resolvingSymlinksInPath().path.hasPrefix(sessionsDirectory.resolvingSymlinksInPath().path + "/")
         else { throw ConversationDeletionError.invalidSource }
         guard fileManager.fileExists(atPath: sourceFile.path) else {

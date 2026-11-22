@@ -41,12 +41,16 @@ struct CodexAdapter: ConversationAdapter {
 
         var rolloutFiles: [URL] = []
         var conversations: [Conversation] = []
-        for case let file as URL in enumerator where file.pathExtension == "jsonl" && file.lastPathComponent.hasPrefix("rollout-") {
+        let threadStates = CodexThreadStates(codexDirectory: codexDirectory)
+        for case let file as URL in enumerator where CodexCompressedRollout.isRolloutFile(file) {
             try cancellation.checkCancellation()
             guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { continue }
             rolloutFiles.append(file)
             guard let head = Self.rolloutHeads.summary(of: file, read: CodexRolloutHead.init(file:)),
                   !head.isGuardianReview else { continue }
+            // Codex compresses only idle threads, so its database has settled on whether it still lists one.
+            if CodexCompressedRollout.isCompressed(file), let threadStates,
+               !threadStates.listsUnarchived(sessionID: head.sessionID) { continue }
             let indexEntry = index.entry(forSessionID: head.sessionID)
             let title = ConversationMetadata.cleanTitle(
                 indexEntry?.threadName
@@ -70,7 +74,25 @@ struct CodexAdapter: ConversationAdapter {
         Self.rolloutHeads.forgetFiles(in: sessionsDirectory, except: rolloutFiles)
         Self.firstUserPrompts.forgetFiles(in: sessionsDirectory, except: rolloutFiles)
         Self.models.forgetFiles(in: sessionsDirectory, except: rolloutFiles)
-        return conversations
+        return Self.oneFilePerSession(conversations)
+    }
+
+    /// A thread whose rollout is there both plain and compressed, as while Codex compresses or resumes it, is listed
+    /// once, from the plain file Codex writes to, or else from the newer one.
+    static func oneFilePerSession(_ conversations: [Conversation]) -> [Conversation] {
+        var kept: [String: Conversation] = [:]
+        for conversation in conversations {
+            guard let other = kept[conversation.sessionID] else {
+                kept[conversation.sessionID] = conversation
+                continue
+            }
+            let isCompressed = CodexCompressedRollout.isCompressed(conversation.sourceFile)
+            let otherIsCompressed = CodexCompressedRollout.isCompressed(other.sourceFile)
+            if (isCompressed != otherIsCompressed) ? otherIsCompressed : (conversation.updatedAt > other.updatedAt) {
+                kept[conversation.sessionID] = conversation
+            }
+        }
+        return conversations.filter { kept[$0.sessionID]?.sourceFile == $0.sourceFile }
     }
 
     func arguments(for conversation: Conversation, action: ConversationAction) -> [String] {

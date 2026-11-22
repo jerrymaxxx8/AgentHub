@@ -35,7 +35,8 @@ enum SessionMessageTextReader {
         _ conversation: Conversation, resuming saved: SessionMessageTextCache.ResumableText?, limits: TranscriptPageLimits? = nil
     ) async throws -> SessionMessageTextRead {
         let limits = limits ?? wholeSessionLimits(for: conversation.provider)
-        guard conversation.provider == .codex, conversation.host == .thisMac else {
+        guard conversation.provider == .codex, conversation.host == .thisMac,
+              !CodexCompressedRollout.isCompressed(conversation.sourceFile) else {
             return try await readInFull(conversation, keepsResumeState: false, limits: limits)
         }
         if let saved, let resumed = try CodexSessionTextResumer.read(conversation.sourceFile, resuming: saved, limits: limits) {
