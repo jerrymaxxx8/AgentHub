@@ -24,7 +24,14 @@ enum AntigravitySQLiteReader {
     }
 
     static func summaries(at file: URL) -> [String: AntigravityConversationSummary] {
-        guard let database = openReadOnly(file) else { return [:] }
+        readSummaries(at: file) ?? [:]
+    }
+
+    /// Empty when Antigravity has no summaries file yet; nil when it has one that could not be read to the end, such as
+    /// while the CLI holds it locked for longer than the busy timeout.
+    static func readSummaries(at file: URL) -> [String: AntigravityConversationSummary]? {
+        guard FileManager.default.fileExists(atPath: file.path) else { return [:] }
+        guard let database = openReadOnly(file) else { return nil }
         defer { sqlite3_close(database) }
         var statement: OpaquePointer?
         // A subagent's conversation names the one that started it, where the table records that.
@@ -37,12 +44,15 @@ enum AntigravitySQLiteReader {
             FROM conversation_summaries WHERE app_data_dir = 'antigravity-cli'
             """
         guard sqlite3_prepare_v2(database, query, -1, &statement, nil) == SQLITE_OK
-            || sqlite3_prepare_v2(database, queryWithoutParents, -1, &statement, nil) == SQLITE_OK else { return [:] }
+            || sqlite3_prepare_v2(database, queryWithoutParents, -1, &statement, nil) == SQLITE_OK else { return nil }
         defer { sqlite3_finalize(statement) }
         let readsParents = sqlite3_column_count(statement) > 5
 
         var summaries: [String: AntigravityConversationSummary] = [:]
-        while sqlite3_step(statement) == SQLITE_ROW {
+        var stepResult = sqlite3_step(statement)
+        while stepResult == SQLITE_ROW {
+            // Steps on after every row, also one the `continue` below skips.
+            defer { stepResult = sqlite3_step(statement) }
             guard let sessionID = textColumn(statement, at: 0) else { continue }
             let workspaceJSON = textColumn(statement, at: 3) ?? "[]"
             let workspaceURIs = (try? JSONSerialization.jsonObject(with: Data(workspaceJSON.utf8))) as? [String]
@@ -61,16 +71,20 @@ enum AntigravitySQLiteReader {
                     : nil
             )
         }
-        return summaries
+        // A read the CLI's lock cut short lists only some conversations, which would leave subagents without parents.
+        return stepResult == SQLITE_DONE ? summaries : nil
     }
 
     private static func openReadOnly(_ file: URL) -> OpaquePointer? {
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         var database: OpaquePointer?
-        guard sqlite3_open_v2(file.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+        guard sqlite3_open_v2(file.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let database else {
             if let database { sqlite3_close(database) }
             return nil
         }
+        // Antigravity keeps these files in rollback-journal mode, so a read that starts while the CLI commits a step
+        // finds them locked. Without a wait, a busy conversation would drop out of the list until the next refresh.
+        sqlite3_busy_timeout(database, 2_000)
         return database
     }
 

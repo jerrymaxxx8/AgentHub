@@ -12,6 +12,9 @@ struct AntigravityAdapter: ConversationAdapter {
         self.configurationDirectory = configurationDirectory
     }
 
+    /// Shared by every Antigravity adapter, this Mac's and each SSH host's mirror, which keep their files apart.
+    private static let lastReads = AntigravityLastReads()
+
     func discover(cancellation: ConversationDiscoveryCancellation) throws -> [Conversation] {
         try cancellation.checkCancellation()
         let conversationsDirectory = configurationDirectory.appendingPathComponent("conversations")
@@ -21,15 +24,18 @@ struct AntigravityAdapter: ConversationAdapter {
             options: [.skipsHiddenFiles]
         ) else { return [] }
 
-        let summaries = AntigravitySQLiteReader.summaries(
-            at: configurationDirectory.appendingPathComponent("conversation_summaries.db")
+        let summaries = Self.lastReads.summaries(
+            at: configurationDirectory.appendingPathComponent("conversation_summaries.db"),
+            read: AntigravitySQLiteReader.readSummaries(at:)
         )
         let conversations = files.compactMap { file -> Conversation? in
+            let fileSessionID = file.deletingPathExtension().lastPathComponent
             guard !cancellation.isCancelled,
                   file.pathExtension == "db",
-                  ConversationMetadata.isValidSessionID(file.deletingPathExtension().lastPathComponent),
-                  let localSession = AntigravitySQLiteReader.localSession(at: file),
-                  localSession.sessionID == file.deletingPathExtension().lastPathComponent else { return nil }
+                  ConversationMetadata.isValidSessionID(fileSessionID),
+                  let localSession = Self.lastReads.localSession(at: file, read: { file in
+                      AntigravitySQLiteReader.localSession(at: file).flatMap { $0.sessionID == fileSessionID ? $0 : nil }
+                  }) else { return nil }
 
             let summary = summaries[localSession.sessionID]
             let title = ConversationMetadata.cleanTitle(
@@ -54,6 +60,7 @@ struct AntigravityAdapter: ConversationAdapter {
             )
         }
         try cancellation.checkCancellation()
+        Self.lastReads.forgetConversationFiles(in: conversationsDirectory, except: files)
         return conversations
     }
 

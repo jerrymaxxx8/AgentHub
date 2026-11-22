@@ -15,6 +15,9 @@ struct CodexRolloutHead: Sendable, Codable {
     let sessionID: String
     let projectPath: String
     let spawn: Spawn?
+    /// A thread Codex's Guardian ran to review another thread's request for approval, with
+    /// `source.subagent.other == "guardian"` or `thread_source == "guardian_review"`. Agent platform does not list it.
+    let isGuardianReview: Bool
 
     /// Nil when the file does not open with a valid `session_meta` line, such as one Codex has not finished writing.
     init?(file: URL) {
@@ -26,7 +29,10 @@ struct CodexRolloutHead: Sendable, Codable {
               let projectPath = payload["cwd"] as? String else { return nil }
         self.sessionID = sessionID
         self.projectPath = projectPath
-        let threadSpawn = ((payload["source"] as? [String: Any])?["subagent"] as? [String: Any])?["thread_spawn"] as? [String: Any]
+        let subagent = (payload["source"] as? [String: Any])?["subagent"] as? [String: Any]
+        isGuardianReview = payload["thread_source"] as? String == "guardian_review"
+            || (subagent?["other"] as? String)?.lowercased() == "guardian"
+        let threadSpawn = subagent?["thread_spawn"] as? [String: Any]
         spawn = (threadSpawn?["parent_thread_id"] as? String).flatMap { parentThreadID in
             guard ConversationMetadata.isValidSessionID(parentThreadID) else { return nil }
             return Spawn(

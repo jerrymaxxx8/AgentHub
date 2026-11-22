@@ -24,8 +24,8 @@ struct CodexAdapter: ConversationAdapter {
 
     /// Shared by every Codex adapter, this Mac's and each SSH host's mirror, which keep their files apart.
     /// Named for the version of the head it keeps: heads kept before spawned threads were read would list them as
-    /// sessions of their own.
-    private static let rolloutHeads = SessionFileSummaryCache<CodexRolloutHead>(persistenceFile: SessionSummaryCacheLocation.file(named: "codex-heads-2"))
+    /// sessions of their own, and heads kept before Guardian reviews were recognized would list those.
+    private static let rolloutHeads = SessionFileSummaryCache<CodexRolloutHead>(persistenceFile: SessionSummaryCacheLocation.file(named: "codex-heads-3"))
     private static let firstUserPrompts = SessionFileSummaryCache<String>(persistenceFile: SessionSummaryCacheLocation.file(named: "codex-prompts"))
     private static let models = SessionFileSummaryCache<SessionModel>(persistenceFile: SessionSummaryCacheLocation.file(named: "codex-models"))
 
@@ -45,7 +45,8 @@ struct CodexAdapter: ConversationAdapter {
             try cancellation.checkCancellation()
             guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { continue }
             rolloutFiles.append(file)
-            guard let head = Self.rolloutHeads.summary(of: file, read: CodexRolloutHead.init(file:)) else { continue }
+            guard let head = Self.rolloutHeads.summary(of: file, read: CodexRolloutHead.init(file:)),
+                  !head.isGuardianReview else { continue }
             let indexEntry = index.entry(forSessionID: head.sessionID)
             let title = ConversationMetadata.cleanTitle(
                 indexEntry?.threadName
