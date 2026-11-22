@@ -18,6 +18,18 @@ struct TranscriptSearchContext: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var transcriptSearchContext = TranscriptSearchContext()
-    @Entry var transcriptSearchEntryIndex = 0
+    var transcriptSearchContext: TranscriptSearchContext {
+        get { self[__Key_transcriptSearchContext.self] }
+        set { self[__Key_transcriptSearchContext.self] = newValue }
+    }
+    fileprivate struct __Key_transcriptSearchContext: EnvironmentKey {
+        static var defaultValue: TranscriptSearchContext { TranscriptSearchContext() }
+    }
+    var transcriptSearchEntryIndex: Int {
+        get { self[__Key_transcriptSearchEntryIndex.self] }
+        set { self[__Key_transcriptSearchEntryIndex.self] = newValue }
+    }
+    fileprivate struct __Key_transcriptSearchEntryIndex: EnvironmentKey {
+        static var defaultValue: Int { 0 }
+    }
 }

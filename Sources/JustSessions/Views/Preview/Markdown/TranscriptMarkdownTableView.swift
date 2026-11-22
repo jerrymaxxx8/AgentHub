@@ -54,5 +54,11 @@ struct TranscriptMarkdownTableView: View {
 extension EnvironmentValues {
     /// The reader's column, as wide as the reading width and the window allow (TranscriptScrollView); a table fits
     /// its columns to it.
-    @Entry var transcriptColumnWidth: CGFloat = TranscriptReadingWidth.readableColumnWidth
+    var transcriptColumnWidth: CGFloat {
+        get { self[__Key_transcriptColumnWidth.self] }
+        set { self[__Key_transcriptColumnWidth.self] = newValue }
+    }
+    fileprivate struct __Key_transcriptColumnWidth: EnvironmentKey {
+        static var defaultValue: CGFloat { TranscriptReadingWidth.readableColumnWidth }
+    }
 }

@@ -2,7 +2,13 @@ import SwiftUI
 
 extension EnvironmentValues {
     /// The colors terminals are drawn in. The selected tab takes their background, so it joins the terminal under it.
-    @Entry var tabBarTerminalPalette = AppThemeColors.justSessionsLight.terminalPalette
+    var tabBarTerminalPalette: TerminalPalette {
+        get { self[__Key_tabBarTerminalPalette.self] }
+        set { self[__Key_tabBarTerminalPalette.self] = newValue }
+    }
+    fileprivate struct __Key_tabBarTerminalPalette: EnvironmentKey {
+        static var defaultValue: TerminalPalette { AppThemeColors.justSessionsLight.terminalPalette }
+    }
 }
 
 extension View {

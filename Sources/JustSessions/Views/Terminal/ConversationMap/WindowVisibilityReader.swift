@@ -54,5 +54,11 @@ struct WindowVisibilityReader: NSViewRepresentable {
 extension EnvironmentValues {
     /// For tests: macOS reports no occlusion to a test process (see `TerminalWindowVisibilityMeasurements`), so its
     /// windows would never count as on screen. With this, a window counts unless it is minimized.
-    @Entry var ignoresWindowOcclusion = false
+    var ignoresWindowOcclusion: Bool {
+        get { self[__Key_ignoresWindowOcclusion.self] }
+        set { self[__Key_ignoresWindowOcclusion.self] = newValue }
+    }
+    fileprivate struct __Key_ignoresWindowOcclusion: EnvironmentKey {
+        static var defaultValue: Bool { false }
+    }
 }

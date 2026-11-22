@@ -15,9 +15,21 @@ struct TranscriptBookmarkLetters: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var transcriptBookmarkLetters = TranscriptBookmarkLetters()
+    var transcriptBookmarkLetters: TranscriptBookmarkLetters {
+        get { self[__Key_transcriptBookmarkLetters.self] }
+        set { self[__Key_transcriptBookmarkLetters.self] = newValue }
+    }
+    fileprivate struct __Key_transcriptBookmarkLetters: EnvironmentKey {
+        static var defaultValue: TranscriptBookmarkLetters { TranscriptBookmarkLetters() }
+    }
     /// The reader's one hover card for bookmark letters; nil leaves the letters inert, as in tests.
-    @Entry var transcriptBookmarkHover: TranscriptBookmarkHover? = nil
+    var transcriptBookmarkHover: TranscriptBookmarkHover? {
+        get { self[__Key_transcriptBookmarkHover.self] }
+        set { self[__Key_transcriptBookmarkHover.self] = newValue }
+    }
+    fileprivate struct __Key_transcriptBookmarkHover: EnvironmentKey {
+        static var defaultValue: TranscriptBookmarkHover? { nil }
+    }
 }
 
 /// A bookmarked message's letter in the transcript's 24-point gutter, beside its first line. A letter whose bookmark has a

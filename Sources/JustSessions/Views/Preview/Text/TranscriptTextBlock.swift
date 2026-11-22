@@ -39,5 +39,11 @@ struct TranscriptTextBlock: View {
 
 extension EnvironmentValues {
     /// The reader's text colors, resolved once for all its blocks in the window's theme and appearance.
-    @Entry var transcriptTextColors = TranscriptTextColors(theme: ResolvedAppTheme(.justSessions), isDark: false)
+    var transcriptTextColors: TranscriptTextColors {
+        get { self[__Key_transcriptTextColors.self] }
+        set { self[__Key_transcriptTextColors.self] = newValue }
+    }
+    fileprivate struct __Key_transcriptTextColors: EnvironmentKey {
+        static var defaultValue: TranscriptTextColors { TranscriptTextColors(theme: ResolvedAppTheme(.justSessions), isDark: false) }
+    }
 }

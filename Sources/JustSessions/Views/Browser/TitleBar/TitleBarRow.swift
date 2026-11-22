@@ -10,5 +10,11 @@ struct TitleBarRow: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var titleBarRow = TitleBarRow(height: 28, controlsTrailingEdge: 162)
+    var titleBarRow: TitleBarRow {
+        get { self[__Key_titleBarRow.self] }
+        set { self[__Key_titleBarRow.self] = newValue }
+    }
+    fileprivate struct __Key_titleBarRow: EnvironmentKey {
+        static var defaultValue: TitleBarRow { TitleBarRow(height: 28, controlsTrailingEdge: 162) }
+    }
 }

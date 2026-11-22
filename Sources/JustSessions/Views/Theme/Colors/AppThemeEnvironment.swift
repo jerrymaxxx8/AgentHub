@@ -2,7 +2,13 @@ import SwiftUI
 
 extension EnvironmentValues {
     /// The theme `ThemePalette` colors are drawn in.
-    @Entry var appTheme = ResolvedAppTheme(.justSessions)
+    var appTheme: ResolvedAppTheme {
+        get { self[__Key_appTheme.self] }
+        set { self[__Key_appTheme.self] = newValue }
+    }
+    fileprivate struct __Key_appTheme: EnvironmentKey {
+        static var defaultValue: ResolvedAppTheme { ResolvedAppTheme(.justSessions) }
+    }
 }
 
 extension View {

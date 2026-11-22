@@ -140,5 +140,11 @@ final class TranscriptTextSelectionCoordinator {
 
 extension EnvironmentValues {
     /// The reader's selection across its text blocks; see `TranscriptTextSelectionCoordinator`.
-    @Entry var transcriptTextSelection: TranscriptTextSelectionCoordinator?
+    var transcriptTextSelection: TranscriptTextSelectionCoordinator? {
+        get { self[__Key_transcriptTextSelection.self] }
+        set { self[__Key_transcriptTextSelection.self] = newValue }
+    }
+    fileprivate struct __Key_transcriptTextSelection: EnvironmentKey {
+        static var defaultValue: TranscriptTextSelectionCoordinator? { nil }
+    }
 }

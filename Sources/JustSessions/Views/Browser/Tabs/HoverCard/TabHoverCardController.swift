@@ -3,7 +3,13 @@ import SwiftUI
 
 extension EnvironmentValues {
     /// The window's hover card, which the tab bar's tabs and group labels report the pointer to. Nil shows none.
-    @Entry var tabHoverCards: TabHoverCardController? = nil
+    var tabHoverCards: TabHoverCardController? {
+        get { self[__Key_tabHoverCards.self] }
+        set { self[__Key_tabHoverCards.self] = newValue }
+    }
+    fileprivate struct __Key_tabHoverCards: EnvironmentKey {
+        static var defaultValue: TabHoverCardController? { nil }
+    }
 }
 
 /// Runs one window's tab bar hover card: follows the pointer over tabs and group labels, and waits and hides as

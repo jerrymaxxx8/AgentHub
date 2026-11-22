@@ -10,5 +10,11 @@ struct ShowAppWideSheetAction {
 }
 
 extension EnvironmentValues {
-    @Entry var showAppWideSheet = ShowAppWideSheetAction { _ in }
+    var showAppWideSheet: ShowAppWideSheetAction {
+        get { self[__Key_showAppWideSheet.self] }
+        set { self[__Key_showAppWideSheet.self] = newValue }
+    }
+    fileprivate struct __Key_showAppWideSheet: EnvironmentKey {
+        static var defaultValue: ShowAppWideSheetAction { ShowAppWideSheetAction { _ in } }
+    }
 }
