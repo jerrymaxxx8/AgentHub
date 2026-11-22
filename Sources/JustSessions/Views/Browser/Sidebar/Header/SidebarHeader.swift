@@ -42,7 +42,7 @@ struct SidebarHeader: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     appMark
-                    Text("JustSessions")
+                    Text(verbatim: "Agent platform")
                         .font(ThemeFont.heading)
                         .lineLimit(1)
                 }

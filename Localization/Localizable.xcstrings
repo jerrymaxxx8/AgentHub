@@ -5422,6 +5422,16 @@
         }
       }
     },
+    "Mark as Read": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标为已读"
+          }
+        }
+      }
+    },
     "Markdown (.md)…": {
       "shouldTranslate": false
     },

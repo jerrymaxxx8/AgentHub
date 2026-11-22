@@ -958,6 +958,8 @@
 	<string>Make text bigger or smaller with ⌘+ and ⌘−, in terminals and conversations.</string>
 	<key>Makes the 16 colors that shells and many CLIs pick from stronger or softer. Colors a program sets exactly stay as they are.</key>
 	<string>Makes the 16 colors that shells and many CLIs pick from stronger or softer. Colors a program sets exactly stay as they are.</string>
+	<key>Mark as Read</key>
+	<string>Mark as Read</string>
 	<key>Markdown (.md)…</key>
 	<string>Markdown (.md)…</string>
 	<key>Match app</key>

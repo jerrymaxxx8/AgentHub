@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What a session's CLI is doing, as one small glyph: a turning arc while it works, an amber mark while it needs
-/// your input, a blue dot once it finished a turn you have not seen, a green dot while it runs otherwise, a hollow
+/// your input and you have not read it, a blue dot once it finished a turn you have not read, nothing while it runs otherwise, a hollow
 /// circle once it ended in a tab still open, and a dotted circle on a reopened tab that has not started yet.
 struct SessionStatusIndicator: View {
     let status: SessionRunStatus
@@ -35,9 +35,8 @@ struct SessionStatusIndicator: View {
                 .font(ThemeFont.glyph(.statusMark, weight: .semibold))
                 .foregroundStyle(ThemePalette.unseenTurn)
         case .running(.idle), .running(nil):
-            Image(systemName: "circle.fill")
-                .font(ThemeFont.glyph(.statusDot, weight: .semibold))
-                .foregroundStyle(ThemePalette.live)
+            // Read: no mark, so a mark always means something you have not read.
+            Color.clear
         case .ended:
             Image(systemName: "circle")
                 .font(ThemeFont.glyph(.statusDot, weight: .semibold))

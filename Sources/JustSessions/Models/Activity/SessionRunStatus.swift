@@ -26,12 +26,12 @@ enum SessionRunStatus: Equatable {
         }
     }
 
-    /// A running CLI between turns shows the turn you have not seen; one at work, or stopped for your answer, shows
-    /// that instead, as `WaitingForYou` counts it.
-    func markingUnseenFinishedTurn(_ hasUnseenFinishedTurn: Bool) -> Self {
-        guard hasUnseenFinishedTurn else { return self }
+    /// A running CLI between turns shows the turn you have not read. One stopped for your answer shows that until you
+    /// read it, and then nothing, as a turn you read does. As `WaitingForYou` counts it.
+    func markingUnseenFinishedTurn(_ isUnread: Bool) -> Self {
         switch self {
-        case .running(.idle), .running(nil): return .finishedUnseen
+        case .running(.idle), .running(nil): return isUnread ? .finishedUnseen : self
+        case .running(.needsInput): return isUnread ? self : .running(nil)
         default: return self
         }
     }

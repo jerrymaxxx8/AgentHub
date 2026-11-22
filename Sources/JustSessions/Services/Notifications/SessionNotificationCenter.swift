@@ -16,9 +16,10 @@ final class SessionNotificationCenter: NSObject, SessionNotifying {
         self.windowRegistry = windowRegistry
     }
 
-    /// Whether the app runs from its bundle, which macOS posts notifications for.
+    /// Agent platform posts no macOS notifications and never asks for them: the Dock badge and the sidebar's marks
+    /// tell what waits on you instead.
     nonisolated static var isAvailable: Bool {
-        Bundle.main.bundleURL.pathExtension == "app"
+        false
     }
 
     var isApplicationActive: Bool {

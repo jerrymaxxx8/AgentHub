@@ -15,6 +15,12 @@ struct TerminalTabMenuItems: View {
     let onDelete: (Conversation) -> Void
 
     var body: some View {
+        if tab.hasUnseenFinishedTurn {
+            Button("Mark as Read", systemImage: "envelope.open") {
+                store.markRead(tab)
+            }
+            Divider()
+        }
         if !tab.isPlainTerminal {
             sessionItems
             Divider()

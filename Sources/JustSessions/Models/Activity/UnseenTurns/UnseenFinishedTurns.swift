@@ -14,18 +14,15 @@ struct UnseenFinishedTurns: Equatable {
         source.activityKeys.contains(where: unseenKeys.contains)
     }
 
-    /// After an activity sync: a CLI that just finished a turn out of view becomes unseen, and one in view is seen.
-    /// A CLI missing from `observations` no longer runs and is forgotten, so a later CLI of its session starts seen.
-    mutating func update(
-        after observations: [SessionActivityObservation],
-        events: [SessionAttentionEvent],
-        isInView: (SessionAttentionSource) -> Bool
-    ) {
-        let justFinished = Set(events.filter { $0.reason == .finishedTurn }.map(\.source))
+    /// After an activity sync: a CLI that just finished a turn or stopped for your answer becomes unread, even while its
+    /// terminal shows, and stays unread until you switch to its tab from another, or it works again, as once you
+    /// answered it in place. A CLI missing from `observations` no longer runs and is forgotten.
+    mutating func update(after observations: [SessionActivityObservation], events: [SessionAttentionEvent]) {
+        let justWantsYou = Set(events.map(\.source))
         var nextKeys: Set<String> = []
         for observation in observations {
             let source = observation.source
-            guard !isInView(source), justFinished.contains(source) || contains(source) else { continue }
+            guard observation.activity != .working, justWantsYou.contains(source) || contains(source) else { continue }
             nextKeys.formUnion(source.activityKeys)
         }
         unseenKeys = nextKeys

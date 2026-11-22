@@ -4,23 +4,52 @@ import Foundation
 /// show it in a split, or bring the app to the front with it selected. See `UnseenFinishedTurns`. Each tab carries its
 /// own mark for the views that show it, set from the store's.
 extension ConversationStore {
-    /// Follows what the CLI activity sync saw. A tab in view is seen there too, such as when the app comes to the
-    /// front with it selected.
+    /// Follows what the CLI activity sync saw. A tab that shows is not read by showing: coming back to the app, or a
+    /// turn that ends while you watch it, leaves the mark.
     func noteUnseenFinishedTurns(after observations: [SessionActivityObservation], events: [SessionAttentionEvent]) {
         var next = unseenFinishedTurns
-        next.update(after: observations, events: events, isInView: isInView)
+        next.update(after: observations, events: events)
         applyUnseenFinishedTurns(next)
     }
 
-    /// Tabs that come on screen are seen at once, without waiting for the next activity sync.
-    func markTerminalsOnScreenSeen() {
+    /// Switching to a tab from another reads it.
+    func markSelectedTerminalSeen() {
+        guard let tab = selectedTerminal else { return }
+        markRead(tab)
+    }
+
+    /// Mark as Read in a tab's menu, or a click on the row of the tab already shown.
+    func markRead(_ tab: TerminalSession) {
         guard !unseenFinishedTurns.isEmpty else { return }
-        let onScreen = terminalIDsOnScreen
         var next = unseenFinishedTurns
-        for tab in terminalSessions where onScreen.contains(tab.id) {
-            next.markSeen(tab.attentionSource)
-        }
+        next.markSeen(tab.attentionSource)
         applyUnseenFinishedTurns(next)
+    }
+
+    func markRead(tabID: UUID) {
+        guard let tab = terminalSessions.first(where: { $0.id == tabID }) else { return }
+        markRead(tab)
+    }
+
+    /// Whether the session has a mark you have not read, from its tab in any window or its CLI in tmux with no tab.
+    func isUnread(conversationID: String) -> Bool {
+        ([self] + otherWindowStores).contains { store in
+            store.hasUnseenFinishedTurn(detachedConversationID: conversationID)
+                || store.terminalSessions.contains { $0.conversation?.id == conversationID && $0.hasUnseenFinishedTurn }
+        }
+    }
+
+    /// Mark as Read in a session row's menu, or a click on the row: reads the session in every window, without
+    /// switching to it.
+    func markRead(conversationID: String) {
+        for store in [self] + otherWindowStores where !store.unseenFinishedTurns.isEmpty {
+            var next = store.unseenFinishedTurns
+            next.markSeen(.detachedTmux(conversationID: conversationID))
+            for tab in store.terminalSessions where tab.conversation?.id == conversationID {
+                next.markSeen(tab.attentionSource)
+            }
+            store.applyUnseenFinishedTurns(next)
+        }
     }
 
     /// For a session whose CLI runs in tmux on this Mac with no tab open.

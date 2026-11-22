@@ -10,7 +10,7 @@ enum WaitingForYou {
     /// Why the CLI waits on you; nil when it does not.
     static func reason(activity: CLIActivity?, hasUnseenFinishedTurn: Bool) -> SessionAttentionReason? {
         switch activity {
-        case .needsInput(let reason): .needsInput(reason: reason)
+        case .needsInput(let reason): hasUnseenFinishedTurn ? .needsInput(reason: reason) : nil
         case .working: nil
         // A CLI that tells nothing for a moment still finished the turn it was marked for.
         case .idle, nil: hasUnseenFinishedTurn ? .finishedTurn : nil

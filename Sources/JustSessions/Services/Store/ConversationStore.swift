@@ -72,8 +72,8 @@ final class ConversationStore {
     private(set) var selectedTerminalID: UUID? {
         didSet {
             selectedTerminal?.startNowThatItIsShown()
-            markTerminalsOnScreenSeen()
             guard selectedTerminalID != oldValue else { return }
+            markSelectedTerminalSeen()
             selectsShownSplitChooser = false
             if let selectedTerminalID {
                 tabIDsByLastSelected.removeAll { $0 == selectedTerminalID }
@@ -85,7 +85,6 @@ final class ConversationStore {
     /// A split outlives the selection; both its terminals show only while one of them is selected, see `shownSplit`.
     private(set) var terminalSplits: [TerminalSplit] = [] {
         didSet {
-            markTerminalsOnScreenSeen()
             forgetClosedTabsInSplitChoosers()
         }
     }

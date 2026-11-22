@@ -11,6 +11,12 @@ struct SingleSessionContextMenu: View {
     let onDelete: () -> Void
 
     var body: some View {
+        if store.isUnread(conversationID: conversation.id) {
+            Button("Mark as Read", systemImage: "envelope.open") {
+                store.markRead(conversationID: conversation.id)
+            }
+            Divider()
+        }
         // Resuming a session a tab already runs would only show that tab, which clicking the row does.
         let openTab = store.runningTerminal(for: conversation)
         // A session runs in one tab across the app's windows; another window's tab is shown there, not opened here.

@@ -15,11 +15,9 @@ extension ConversationStore {
 
     /// The bell's rows, the wait that started last first.
     var notificationBellEntries: [NotificationBellEntry] {
+        // A tab on screen is listed too while unread: it counts until you switch to it from another tab.
         let tabEntries = ([self] + otherWindowStores).flatMap { store in
-            let terminalIDsOnScreen = store.terminalIDsOnScreen
-            return store.terminalSessions.compactMap { tab in
-                terminalIDsOnScreen.contains(tab.id) ? nil : store.notificationBellEntry(for: tab)
-            }
+            store.terminalSessions.compactMap { tab in store.notificationBellEntry(for: tab) }
         }
         let conversationIDsWithRunningTab = Set(([self] + otherWindowStores).flatMap { store in
             store.terminalSessions.filter(\.isRunning).compactMap { $0.conversation?.id }

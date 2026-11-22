@@ -998,6 +998,8 @@
 	<string>⌘+ / ⌘− 调整终端和对话的文字大小。</string>
 	<key>Makes the 16 colors that shells and many CLIs pick from stronger or softer. Colors a program sets exactly stay as they are.</key>
 	<string>调浓或调淡 shell 和许多 CLI 使用的 16 种颜色。程序直接指定的颜色保持不变。</string>
+	<key>Mark as Read</key>
+	<string>标为已读</string>
 	<key>Match app</key>
 	<string>与应用一致</string>
 	<key>Match app theme</key>

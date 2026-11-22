@@ -27,6 +27,7 @@ final class JustSessionsAppDelegate: NSObject, NSApplicationDelegate {
         HostAutoRefresher.shared.start()
         RemoteTabReconnector.shared.start()
         SSHPortForwards.shared.start()
+        DockBadge.shared.start()
         DispatchQueue.global(qos: .utility).async {
             SSHLoginConnections.closeLoginsOfEndedApps()
             SSHPortForwardConnection.closeConnectionsOfEndedApps()

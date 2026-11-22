@@ -357,6 +357,8 @@ struct ConversationSidebarView: View {
             sessionSelection.toggle(conversation.id)
         } else {
             onSelectConversation(conversation)
+            // Clicking the row reads the session, even when its tab is already the one shown.
+            store.markRead(conversationID: conversation.id)
             if NSApp.currentEvent?.clickCount == 2, store.canLaunch(conversation, action: .resume) {
                 store.resume(conversation)
             }
@@ -369,6 +371,8 @@ struct ConversationSidebarView: View {
         sessionSelection.clear()
         openTabSelection.clear()
         store.selectTerminal(terminalID)
+        // Clicking the row reads the tab, even when it is already the one shown.
+        store.markRead(tabID: terminalID)
     }
 
     /// A row dragged onto the terminals shows there in a tab, so, as for a tab selected, the rows highlighted for the
