@@ -58,7 +58,9 @@ struct CodexAdapter: ConversationAdapter {
                     ?? Self.firstUserPrompts.summary(of: file, read: CodexFirstUserPrompt.find(in:)),
                 fallback: ConversationMetadata.untitledConversationTitle
             )
-            let updatedAt = max(indexEntry?.updatedAt ?? .distantPast, ConversationMetadata.fileModificationDate(file))
+            let fileUpdatedAt = CodexCompressedRollout.threadFiles(startingWith: file)
+                .map(ConversationMetadata.fileModificationDate).max() ?? .distantPast
+            let updatedAt = max(indexEntry?.updatedAt ?? .distantPast, fileUpdatedAt)
             conversations.append(Conversation(
                 provider: provider,
                 sessionID: head.sessionID,
@@ -74,6 +76,9 @@ struct CodexAdapter: ConversationAdapter {
         Self.rolloutHeads.forgetFiles(in: sessionsDirectory, except: rolloutFiles)
         Self.firstUserPrompts.forgetFiles(in: sessionsDirectory, except: rolloutFiles)
         Self.models.forgetFiles(in: sessionsDirectory, except: rolloutFiles)
+        // A thread's later segment is read with the thread's first file; see `CodexCompressedRollout.threadFiles`.
+        let threadsWithFirstFile = Set(conversations.filter { !CodexCompressedRollout.isSegment($0.sourceFile) }.map(\.sessionID))
+        conversations.removeAll { CodexCompressedRollout.isSegment($0.sourceFile) && threadsWithFirstFile.contains($0.sessionID) }
         return Self.oneFilePerSession(conversations)
     }
 

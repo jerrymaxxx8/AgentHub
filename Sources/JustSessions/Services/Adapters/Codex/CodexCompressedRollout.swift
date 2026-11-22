@@ -6,6 +6,10 @@ import Foundation
 /// here as it streams out of the decompressor, for its listing, its title and model, and its whole text; the transcript
 /// reader, which pages through a file at random, gets a decompressed copy kept in the app's caches. Codex's own file is
 /// only ever read.
+///
+/// Codex may keep a long thread in more than one file: the first, named for the thread, and later segments named
+/// `rollout-<time>-<thread id>_<segment id>.jsonl.zst`, each going on from the record the one before ended with. A
+/// compressed thread's segments are read after its first file, as one; see `threadFiles(startingWith:)`.
 enum CodexCompressedRollout {
     /// The decompressed copies kept for the transcript reader stay under this many bytes in all; the least recently read
     /// are removed first.
@@ -18,6 +22,88 @@ enum CodexCompressedRollout {
     /// `rollout-….jsonl` or `rollout-….jsonl.zst`.
     static func isRolloutFile(_ file: URL) -> Bool {
         file.lastPathComponent.hasPrefix("rollout-") && (file.pathExtension == "jsonl" || isCompressed(file))
+    }
+
+    /// A later segment of a thread, `rollout-<time>-<thread id>_<segment id>.jsonl[.zst]`.
+    static func isSegment(_ file: URL) -> Bool {
+        segmentThreadID(of: file) != nil
+    }
+
+    /// The thread a segment file goes on with; nil for a thread's first file.
+    static func segmentThreadID(of file: URL) -> String? {
+        let stem = rolloutStem(of: file)
+        guard let underscore = stem.lastIndex(of: "_") else { return nil }
+        let segmentID = String(stem[stem.index(after: underscore)...])
+        let threadID = String(stem[..<underscore].suffix(36))
+        guard ConversationMetadata.isValidSessionID(segmentID), ConversationMetadata.isValidSessionID(threadID) else {
+            return nil
+        }
+        return threadID
+    }
+
+    /// The files a thread's first compressed file starts, in order: it, then the thread's later segments. Just `file` for
+    /// a plain file, a segment, or a thread kept in one file.
+    static func threadFiles(startingWith file: URL) -> [URL] {
+        guard isCompressed(file), !isSegment(file) else { return [file] }
+        // `sessions/YYYY/MM/DD/rollout-….jsonl.zst`
+        let sessionsDirectory = file.deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let threadID = String(rolloutStem(of: file).suffix(36))
+        guard ConversationMetadata.isValidSessionID(threadID) else { return [file] }
+        return [file] + segmentIndex.segments(ofThread: threadID, in: sessionsDirectory)
+    }
+
+    private static let segmentIndex = SegmentIndex()
+
+    /// The name without `.jsonl` or `.jsonl.zst`.
+    private static func rolloutStem(of file: URL) -> String {
+        let withoutZst = isCompressed(file) ? file.deletingPathExtension() : file
+        return withoutZst.deletingPathExtension().lastPathComponent
+    }
+
+    /// Every segment file under a `sessions` folder by the thread it goes on with, oldest first, scanned again once it is
+    /// older than `maximumAge`. Segments are filed under the day they were written, not the thread's.
+    private final class SegmentIndex: @unchecked Sendable {
+        static let maximumAge: TimeInterval = 30
+        private let lock = NSLock()
+        private var scanned: (directory: String, at: Date, segmentsByThread: [String: [URL]])?
+
+        func segments(ofThread threadID: String, in sessionsDirectory: URL) -> [URL] {
+            lock.withLock {
+                if let scanned, scanned.directory == sessionsDirectory.path,
+                   Date().timeIntervalSince(scanned.at) < Self.maximumAge {
+                    return scanned.segmentsByThread[threadID] ?? []
+                }
+                let segmentsByThread = Self.scan(sessionsDirectory)
+                scanned = (sessionsDirectory.path, Date(), segmentsByThread)
+                return segmentsByThread[threadID] ?? []
+            }
+        }
+
+        private static func scan(_ sessionsDirectory: URL) -> [String: [URL]] {
+            var segmentsByThread: [String: [URL]] = [:]
+            for year in subdirectories(of: sessionsDirectory) {
+                for month in subdirectories(of: year) {
+                    for day in subdirectories(of: month) {
+                        for name in (try? FileManager.default.contentsOfDirectory(atPath: day.path)) ?? []
+                        where name.contains("_") {
+                            let file = day.appendingPathComponent(name)
+                            guard CodexCompressedRollout.isRolloutFile(file),
+                                  let threadID = CodexCompressedRollout.segmentThreadID(of: file) else { continue }
+                            segmentsByThread[threadID, default: []].append(file)
+                        }
+                    }
+                }
+            }
+            // Named `rollout-<time>-…`, so by name is by when each was started.
+            return segmentsByThread.mapValues { $0.sorted { $0.lastPathComponent < $1.lastPathComponent } }
+        }
+
+        private static func subdirectories(of directory: URL) -> [URL] {
+            ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
+                .filter { Int($0) != nil }
+                .map { directory.appendingPathComponent($0, isDirectory: true) }
+        }
     }
 
     /// Hands `body` the decompressed content a chunk at a time, oldest first, until it returns false or the file ends.
@@ -41,9 +127,9 @@ enum CodexCompressedRollout {
         let output = UnsafeMutableRawBufferPointer.allocate(byteCount: ZSTD_DStreamOutSize(), alignment: 16)
         defer { output.deallocate() }
 
-        while let input = try handle.read(upToCount: ZSTD_DStreamInSize()), !input.isEmpty {
-            try Task.checkCancellation()
-            let continues = try input.withUnsafeBytes { inputBytes -> Bool in
+        // Hands `body` what the input decompresses to; false once `body` asks to stop.
+        func decompress(_ input: Data) throws -> Bool {
+            try input.withUnsafeBytes { inputBytes -> Bool in
                 var inBuffer = ZSTD_inBuffer(src: inputBytes.baseAddress, size: inputBytes.count, pos: 0)
                 // zstd keeps the last byte of a frame until it has handed out all of the frame's content, so consuming
                 // the input also flushes the output.
@@ -55,7 +141,17 @@ enum CodexCompressedRollout {
                 }
                 return true
             }
-            if !continues { return }
+        }
+
+        var continues = true
+        while continues {
+            try Task.checkCancellation()
+            // Each read's buffer is autoreleased; without a pool per read, reading every compressed session at the first
+            // scan held over a gigabyte until the scan ended.
+            continues = try autoreleasepool { () throws -> Bool in
+                guard let input = try handle.read(upToCount: ZSTD_DStreamInSize()), !input.isEmpty else { return false }
+                return try decompress(input)
+            }
         }
     }
 
@@ -73,8 +169,19 @@ enum CodexCompressedRollout {
         return data
     }
 
-    /// Calls `body` with each non-empty line, as `JSONLinesReader.forEachLine` does for a plain file.
+    /// Calls `body` with each non-empty line, as `JSONLinesReader.forEachLine` does for a plain file, through the
+    /// thread's later segments too.
     static func forEachLine(in file: URL, _ body: (Data) throws -> Void) throws {
+        for part in threadFiles(startingWith: file) {
+            if isCompressed(part) {
+                try forEachLine(inOneFile: part, body)
+            } else {
+                try JSONLinesReader.forEachLine(in: part, body)
+            }
+        }
+    }
+
+    private static func forEachLine(inOneFile file: URL, _ body: (Data) throws -> Void) throws {
         var buffer = Data()
         var bytesKnownWithoutNewline = 0
         try forEachChunk(of: file) { chunk in
@@ -93,16 +200,24 @@ enum CodexCompressedRollout {
         if !buffer.isEmpty { try body(buffer) }
     }
 
-    /// A plain copy of the compressed file, for a reader that seeks through it. Made once for each version of the file,
-    /// in the app's caches, and reused while the file stays the same.
+    /// A plain copy of the compressed file, with the thread's later segments after it, for a reader that seeks through
+    /// it. Made once for each version of those files, in the app's caches, and reused while they stay the same.
     static func decompressedCopy(of file: URL) throws -> URL {
-        let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
-        let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? 0
-        let modified = Int64(((attributes[.modificationDate] as? Date) ?? .distantPast).timeIntervalSince1970 * 1_000)
+        let parts = threadFiles(startingWith: file)
+        // FNV-1a over each part's path, size, and modification time: stable from one launch to the next.
+        var versionHash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for part in parts {
+            let attributes = try FileManager.default.attributesOfItem(atPath: part.path)
+            let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            let modified = Int64(((attributes[.modificationDate] as? Date) ?? .distantPast).timeIntervalSince1970 * 1_000)
+            for byte in "\(part.path)|\(byteCount)|\(modified);".utf8 {
+                versionHash = (versionHash ^ UInt64(byte)) &* 0x100_0000_01b3
+            }
+        }
         let directory = decompressedCopiesDirectory
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let copy = directory.appendingPathComponent(
-            "\(String(byteCount, radix: 16))-\(String(modified, radix: 16))-\(file.deletingPathExtension().lastPathComponent)"
+            "\(String(versionHash, radix: 16))-\(file.deletingPathExtension().lastPathComponent)"
         )
         if FileManager.default.fileExists(atPath: copy.path) {
             // Marks it as read just now, for the least-recently-read cleanup.
@@ -115,9 +230,22 @@ enum CodexCompressedRollout {
               let writer = try? FileHandle(forWritingTo: partial) else { throw CodexCompressedRolloutError.unreadable }
         do {
             defer { try? writer.close() }
-            try forEachChunk(of: file) { chunk in
-                try writer.write(contentsOf: chunk)
-                return true
+            var endsWithNewline = true
+            for part in parts {
+                // Each segment starts on a line of its own.
+                if !endsWithNewline { try writer.write(contentsOf: Data([UInt8(ascii: "\n")])) }
+                let write: (Data) throws -> Bool = { chunk in
+                    try writer.write(contentsOf: chunk)
+                    if let last = chunk.last { endsWithNewline = last == UInt8(ascii: "\n") }
+                    return true
+                }
+                if isCompressed(part) {
+                    try forEachChunk(of: part, write)
+                } else {
+                    let reader = try FileHandle(forReadingFrom: part)
+                    defer { try? reader.close() }
+                    while let chunk = try reader.read(upToCount: 1 << 20), !chunk.isEmpty { _ = try write(chunk) }
+                }
             }
         } catch {
             try? FileManager.default.removeItem(at: partial)
