@@ -32,6 +32,7 @@ extension ConversationStore {
             waiting: sessionsWaitingForYou,
             searchText: searchText,
             messageMatchConversationIDs: messageMatchConversationIDs,
+            dispatchLinks: dispatchLinks,
             recencyNow: Date(timeIntervalSinceReferenceDate: (Date.now.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
         )
         if let cachedFilteredSidebarProjection, cachedFilteredSidebarProjection.inputs == inputs {

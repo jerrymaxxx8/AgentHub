@@ -18,6 +18,8 @@ struct FilteredSidebarProjection {
         let searchText: String
         /// Sessions whose messages hold the search text, listed along with those whose title or ID does.
         let messageMatchConversationIDs: Set<String>
+        /// Which sessions agent-bridge dispatched from which, to list each under its parent (DSC-58).
+        var dispatchLinks = AgentBridgeDispatchLinks()
         /// `Date.now` rounded down to the minute. The Recent filter classifies against the current time, so the
         /// time belongs to the inputs; minute precision re-classifies an aging session at most a minute late
         /// without making every render a cache miss.
@@ -25,9 +27,13 @@ struct FilteredSidebarProjection {
     }
 
     let inputs: Inputs
-    /// Narrowed by the tool, recency, and search filters, in sidebar order.
+    /// Narrowed by the tool, recency, and search filters, in sidebar order. A session dispatched from a listed session
+    /// is in `dispatchedChildrenByParentID` instead.
     let projects: [ProjectConversationGroup]
-    /// The sessions `projects` list, so Back and Forward can tell which ones the sidebar still lists.
+    /// Listed sessions agent-bridge dispatched, by the `id` of the listed session that dispatched them, newest first.
+    let dispatchedChildrenByParentID: [String: [Conversation]]
+    /// The sessions `projects` and `dispatchedChildrenByParentID` list, so Back and Forward can tell which ones the
+    /// sidebar still lists.
     let listedConversationIDs: Set<String>
     /// The tool and archive filters' sessions before the recency filter: the filter bar's "All" count.
     let allSessionCount: Int
@@ -62,12 +68,15 @@ struct FilteredSidebarProjection {
             waiting: inputs.waiting,
             now: inputs.recencyNow
         )
-        projects = SidebarProjectFiltering.projects(
+        let searchedProjects = SidebarProjectFiltering.projects(
             filteredProjects,
             matching: inputs.searchText,
             title: title,
             messageMatchConversationIDs: inputs.messageMatchConversationIDs
         )
-        listedConversationIDs = Set(projects.lazy.flatMap(\.conversations).map(\.id))
+        listedConversationIDs = Set(searchedProjects.lazy.flatMap(\.conversations).map(\.id))
+        let nesting = DispatchedSessionNesting.nest(searchedProjects, links: inputs.dispatchLinks)
+        projects = nesting.projects
+        dispatchedChildrenByParentID = nesting.childrenByParentID
     }
 }

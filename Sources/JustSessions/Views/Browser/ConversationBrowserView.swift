@@ -101,6 +101,7 @@ struct ConversationBrowserView: View {
                 archivedSessionCount: filteredProjection.archivedSessionCount,
                 messageMatches: searchText.isEmpty ? [:] : messageSearch.results.matchesByConversationID,
                 bookmarkMatches: bookmarkMatches,
+                dispatchedChildrenByParentID: filteredProjection.dispatchedChildrenByParentID,
                 onNewSession: { newSessionSheetHost = defaultNewSessionHost },
                 onSelectConversation: { selectConversation($0, bookmarkMatches: bookmarkMatches) },
                 onRenameConversation: onRename,

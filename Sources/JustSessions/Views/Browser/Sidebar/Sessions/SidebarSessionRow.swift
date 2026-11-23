@@ -11,6 +11,8 @@ struct SidebarSessionRow: View {
     /// The sessions its subagents ran in; a chevron before its icon shows or hides them.
     let subagentCount: Int
     let isShowingSubagents: Bool
+    /// 0 for a session in its project's list; 1 and up for one listed under the session that dispatched it (DSC-58).
+    var indentLevel: Int = 0
     /// While searching, the session's first match in its messages, shown under the title.
     var messageMatch: SessionMessageMatch? = nil
     /// While searching, the session's bookmarks whose label or tags hold the search text (SBF-05), shown first.
@@ -50,6 +52,7 @@ struct SidebarSessionRow: View {
             SidebarSessionRowLayout(
                 provider: conversation.provider,
                 isSelected: isHighlighted,
+                indentLevel: indentLevel,
                 title: {
                     // Beside the title, as in the preview's header, so the pin isn't taken for one of the status icons.
                     HStack(spacing: 4) {
@@ -74,7 +77,7 @@ struct SidebarSessionRow: View {
                     isExpanded: isShowingSubagents,
                     subagentCount: subagentCount,
                     sessionTitle: title,
-                    indentLevel: 0,
+                    indentLevel: indentLevel,
                     action: onToggleSubagents
                 )
             }

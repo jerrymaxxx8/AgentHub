@@ -23,6 +23,10 @@ final class ConversationStore {
         didSet { subagentIndex = SubagentConversationIndex(subagentConversations) }
     }
     private(set) var subagentIndex = SubagentConversationIndex([])
+    /// Which sessions a Claude Code session dispatched to another CLI through agent-bridge; the sidebar lists each under
+    /// the session that dispatched it (DSC-58). Read again from agent-bridge's file with every refresh of this Mac.
+    private(set) var dispatchLinks = AgentBridgeDispatchLinks()
+    @ObservationIgnored private var dispatchLinksFile = AgentBridgeDispatchLinksFile()
     /// Changes with every change to `conversations`, so what is worked out from them knows when to work it out again.
     private(set) var conversationsRevision = 0
     /// What the sidebar lists, kept until what it was worked out from changes; see `ConversationStore+SidebarProjects`.
@@ -333,6 +337,7 @@ final class ConversationStore {
                 self.tmuxSessionNamesByHost[.thisMac] = Set(result.tmuxPaneProcessIDs.keys)
                 self.thisMacTmuxPaneProcessIDs = result.tmuxPaneProcessIDs
                 self.setInstalledProviders(result.installedProviders, on: .thisMac)
+                self.reloadDispatchLinks()
                 self.replaceConversations(
                     on: .thisMac,
                     with: result.conversations,
@@ -376,6 +381,16 @@ final class ConversationStore {
         if conversations != updatedConversations { conversations = updatedConversations }
         synchronizeTerminalTitles()
         reopenWaitingTabs(on: host, discardMissingSessions: discardMissingReopeningTabs)
+    }
+
+    /// Reads agent-bridge's links again if its file changed since the last read.
+    func reloadDispatchLinks() {
+        guard dispatchLinksFile.reload() else { return }
+        replaceDispatchLinks(dispatchLinksFile.links)
+    }
+
+    func replaceDispatchLinks(_ links: AgentBridgeDispatchLinks) {
+        if dispatchLinks != links { dispatchLinks = links }
     }
 
     func adapter(for provider: ConversationProvider) -> (any ConversationAdapter)? {

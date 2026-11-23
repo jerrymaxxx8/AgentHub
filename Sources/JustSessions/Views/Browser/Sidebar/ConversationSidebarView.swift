@@ -19,6 +19,8 @@ struct ConversationSidebarView: View {
     var messageMatches: [String: SessionMessageMatch] = [:]
     /// While searching, each session's bookmarks whose label or tags hold the search text (SBF-05).
     var bookmarkMatches: [String: [MessageBookmark]] = [:]
+    /// Listed sessions agent-bridge dispatched, under the session that dispatched them (DSC-58).
+    var dispatchedChildrenByParentID: [String: [Conversation]] = [:]
     let onNewSession: () -> Void
     let onSelectConversation: (Conversation) -> Void
     let onRenameConversation: (Conversation) -> Void

@@ -50,6 +50,7 @@ extension ConversationSidebarView {
                                 selectedConversations: selectedConversations,
                                 showsSubagents: showsSubagents,
                                 subagentRows: subagentRows,
+                                dispatchedChildrenByParentID: dispatchedChildrenByParentID,
                                 onToggleSubagents: { subagentRows.toggle($0.id) },
                                 messageMatches: messageMatches,
                                 bookmarkMatches: bookmarkMatches,

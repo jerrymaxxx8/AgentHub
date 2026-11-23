@@ -19,6 +19,9 @@ struct SidebarProjectSection: View {
     let showsSubagents: Bool
     /// Which sessions show their subagents' sessions under them.
     let subagentRows: SidebarSubagentRows
+    /// Listed sessions agent-bridge dispatched, by the session that dispatched them (DSC-58). Listed under it whether or
+    /// not subagents show, each with a full session row: it resumes, renames, and deletes like any session.
+    var dispatchedChildrenByParentID: [String: [Conversation]] = [:]
     let onToggleSubagents: (Conversation) -> Void
     let messageMatches: [String: SessionMessageMatch]
     /// While searching, each session's bookmarks the search found by label or tag (SBF-05).
@@ -158,13 +161,13 @@ struct SidebarProjectSection: View {
         isFirstRow: Bool,
         isLastRow: Bool
     ) -> some View {
-        let rowsUnder = subagentRows.rows(under: conversation, subagents: listedSubagents(of:))
+        let rowsUnder = subagentRows.rows(under: conversation, subagents: listedChildren(of:))
         SidebarSessionRow(
             store: store,
             conversation: conversation,
             sessionSelection: sessionSelection,
             selectedConversations: selectedConversations,
-            subagentCount: listedSubagents(of: conversation).count,
+            subagentCount: listedChildren(of: conversation).count,
             isShowingSubagents: subagentRows.isExpanded(conversation.id),
             messageMatch: messageMatches[conversation.id],
             bookmarkMatches: bookmarkMatches[conversation.id] ?? [],
@@ -205,6 +208,17 @@ struct SidebarProjectSection: View {
         )
 
         ForEach(rowsUnder) { row in
+            childRow(row)
+                .sidebarIndentGuide(isFirstRow: false, isLastRow: isLastRow && row.id == rowsUnder.last?.id)
+                .reportsSidebarRowFrame("subagent:\(row.id)", inProject: project.id, to: pinDragging.rowFrames)
+        }
+    }
+
+    /// A subagent's session is only read, so it gets the subagent row; a session agent-bridge dispatched is a session of
+    /// its own, so it gets a session row, indented: a double-click resumes it, and its menu renames or deletes it.
+    @ViewBuilder
+    private func childRow(_ row: SidebarSubagentRows.Row) -> some View {
+        if row.conversation.isSubagent {
             SidebarSubagentRow(
                 store: store,
                 row: row,
@@ -213,8 +227,20 @@ struct SidebarProjectSection: View {
                 onClick: onClickConversation,
                 onToggleSubagents: { onToggleSubagents(row.conversation) }
             )
-            .sidebarIndentGuide(isFirstRow: false, isLastRow: isLastRow && row.id == rowsUnder.last?.id)
-            .reportsSidebarRowFrame("subagent:\(row.id)", inProject: project.id, to: pinDragging.rowFrames)
+        } else {
+            SidebarSessionRow(
+                store: store,
+                conversation: row.conversation,
+                sessionSelection: sessionSelection,
+                selectedConversations: selectedConversations,
+                subagentCount: row.subagentCount,
+                isShowingSubagents: subagentRows.isExpanded(row.id),
+                indentLevel: row.depth,
+                onClick: onClickConversation,
+                onToggleSubagents: { onToggleSubagents(row.conversation) },
+                onRename: onRenameConversation,
+                onRequestDeletion: onRequestDeletion
+            )
         }
     }
 
@@ -224,6 +250,14 @@ struct SidebarProjectSection: View {
 
     private func listedSubagents(of conversation: Conversation) -> [Conversation] {
         showsSubagents ? store.subagents(of: conversation) : []
+    }
+
+    /// The sessions listed under `conversation`: its subagents' while they show, and those it dispatched, newest first.
+    private func listedChildren(of conversation: Conversation) -> [Conversation] {
+        let subagents = listedSubagents(of: conversation)
+        guard let dispatched = dispatchedChildrenByParentID[conversation.id], !dispatched.isEmpty else { return subagents }
+        guard !subagents.isEmpty else { return dispatched }
+        return (subagents + dispatched).sorted { $0.updatedAt > $1.updatedAt }
     }
 
     /// The tabs of the project's new sessions whose tab is still open, by the new session's id.
