@@ -4,6 +4,20 @@
 
 This page tracks known responsiveness problems, the evidence for each, and what has been done about it. Update an item's status when its pull request merges, and add new findings with their measurements.
 
+## Local Agent platform notification measurements, 28 November 2026
+
+Build `8d3d849b` removes the Dock badge's one-second timer. It updates the badge on session events and app activation. The existing CLI activity checks continue at their usual interval. Unread indicators stay in memory.
+
+The previously installed app and the new release build each ran separately in the background on the same Apple Silicon Mac. Each row covers 60 seconds per version. Three disposable tmux sessions reported Claude activity. Both apps read all three status files. In the last row the fixtures changed status every six seconds. CPU is the app process's share of one core, derived from Mach CPU time.
+
+| Background workload | Previous CPU | New CPU | Disk writes, previous / new |
+| --- | ---: | ---: | ---: |
+| No running CLI | 0.276% | 0.300% | 128 / 128 KiB |
+| Three idle CLIs | 0.351% | 0.324% | 128 / 128 KiB |
+| Three CLIs changing status | 0.578% | 0.556% | 0 / 0 KiB |
+
+Each figure is a single sample of the whole app process. Energy consumption was not measured. In a separate debug run, `CLIActivitySyncMeasurements` reported median main-thread CPU time per sync of 1.4 ms with 3,365 listed sessions and 2.3 ms with 10,365.
+
 ## Baseline: v1.0.8, 7 October 2026
 
 A dev build of `083d92e` (v1.0.8) was profiled for 27 minutes of ordinary use: searching, scrolling the transcript of a session that wasn't running, switching tabs, and running CLIs in terminals. The recording was made in 13 two-minute chunks.
