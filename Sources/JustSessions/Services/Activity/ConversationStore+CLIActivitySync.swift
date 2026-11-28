@@ -29,6 +29,7 @@ extension ConversationStore {
         claudeRegistry: ClaudeLiveSessionRegistry = ClaudeLiveSessionRegistry(),
         liveSessionReporting: LiveSessionReporting? = .thisApp
     ) async {
+        let topologyAtStart = cliActivityTopologyVersion
         let probedTabs = terminalSessions.compactMap { tab in
             tab.isRunning ? tab.cliActivityProbe.map { (tab: tab, probe: $0) } : nil
         }
@@ -64,13 +65,17 @@ extension ConversationStore {
                 paneProcessIDs.map { processID in processID.map { !RunningProcessInfo.isRunning($0) } ?? false }
             )
         }.value
+        // A close, relink, move or restart during I/O invalidates the sampled ownership. The next normal
+        // sync uses the new topology; never post a late event under a different run of the same conversation.
+        guard cliActivityTopologyVersion == topologyAtStart else { return }
 
         var hasTabActivityChanged = false
-        for (index, probedTab) in probedTabs.enumerated() where probedTab.tab.updateCLIActivity(activities[index]) {
-            hasTabActivityChanged = true
-        }
-        var observations = probedTabs.enumerated().map { index, probedTab in
-            SessionActivityObservation(source: probedTab.tab.attentionSource, activity: activities[index])
+        var observations: [SessionActivityObservation] = []
+        for (index, probedTab) in probedTabs.enumerated() where probedTab.tab.isRunning {
+            if let activity = activities[index], probedTab.tab.updateCLIActivity(activity) {
+                hasTabActivityChanged = true
+            }
+            observations.append(SessionActivityObservation(source: probedTab.tab.attentionSource, activity: activities[index]))
         }
         var detachedActivities: [String: CLIActivity] = [:]
         for (index, detachedSession) in detachedSessions.enumerated() {
@@ -78,6 +83,7 @@ extension ConversationStore {
             if endedPanes[index] {
                 tmuxSessionNamesByHost[.thisMac]?.remove(detachedSession.tmuxSessionName)
                 thisMacTmuxPaneProcessIDs[detachedSession.tmuxSessionName] = nil
+                forgetAttentionForEndedCLI(.detachedTmux(conversationID: detachedSession.conversation.id))
                 continue
             }
             let activity = activities[probedTabs.count + index]
@@ -85,7 +91,8 @@ extension ConversationStore {
                 source: .detachedTmux(conversationID: detachedSession.conversation.id),
                 activity: activity
             ))
-            if let activity { detachedActivities[detachedSession.conversation.id] = activity }
+            let id = detachedSession.conversation.id
+            detachedActivities[id] = activity ?? detachedCLIActivities[id]
         }
         for detachedSession in detachedRemoteSessions {
             let key = detachedSession.key
@@ -95,6 +102,7 @@ extension ConversationStore {
                let since = remoteDetachedSince[key], listing.askedAt > since {
                 tmuxSessionNamesByHost[.ssh(key.host)]?.remove(key.tmuxSessionName)
                 remoteDetachedSince[key] = nil
+                forgetAttentionForEndedCLI(.detachedTmux(conversationID: detachedSession.conversation.id))
                 continue
             }
             let activity = listing?.panes.activity(of: detachedSession.conversation.provider, inSession: key.tmuxSessionName)
@@ -102,7 +110,8 @@ extension ConversationStore {
                 source: .detachedTmux(conversationID: detachedSession.conversation.id),
                 activity: activity
             ))
-            if let activity { detachedActivities[detachedSession.conversation.id] = activity }
+            let id = detachedSession.conversation.id
+            detachedActivities[id] = activity ?? detachedCLIActivities[id]
         }
         if detachedCLIActivities != detachedActivities { detachedCLIActivities = detachedActivities }
         followAttention(after: observations)
@@ -116,6 +125,7 @@ extension ConversationStore {
 
     private func followAttention(after observations: [SessionActivityObservation]) {
         let events = sessionAttentionTracker.events(after: observations)
+        if !events.isEmpty { windowRegistry.dockBadge.record(events: events) }
         notifyOfSessionsWantingAttention(events)
         noteUnseenFinishedTurns(after: observations, events: events)
         noteWaitingForYouStartTimes(after: observations)

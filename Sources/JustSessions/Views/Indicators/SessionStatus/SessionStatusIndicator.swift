@@ -30,7 +30,7 @@ struct SessionStatusIndicator: View {
             Image(systemName: "exclamationmark.circle.fill")
                 .font(ThemeFont.glyph(.control, weight: .semibold))
                 .foregroundStyle(ThemePalette.warning)
-        case .finishedUnseen:
+        case .finishedUnseen, .needsInputUnseen:
             Image(systemName: "circle.fill")
                 .font(ThemeFont.glyph(.statusMark, weight: .semibold))
                 .foregroundStyle(ThemePalette.unseenTurn)

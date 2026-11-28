@@ -4,18 +4,35 @@ import Foundation
 /// show it in a split, or bring the app to the front with it selected. See `UnseenFinishedTurns`. Each tab carries its
 /// own mark for the views that show it, set from the store's.
 extension ConversationStore {
-    /// Follows what the CLI activity sync saw. A tab that shows is not read by showing: coming back to the app, or a
-    /// turn that ends while you watch it, leaves the mark.
+    /// Applies new attention events to the same visibility rule used when the displayed panes change.
     func noteUnseenFinishedTurns(after observations: [SessionActivityObservation], events: [SessionAttentionEvent]) {
         var next = unseenFinishedTurns
-        next.update(after: observations, events: events)
+        next.update(after: observations, events: events, isInView: isAttentionSourceVisible)
         applyUnseenFinishedTurns(next)
     }
 
-    /// Switching to a tab from another reads it.
-    func markSelectedTerminalSeen() {
-        guard let tab = selectedTerminal else { return }
-        markRead(tab)
+    /// A fresh CLI resuming the same history must not inherit an outstanding sample or unread event.
+    func forgetAttentionForEndedCLI(_ source: SessionAttentionSource) {
+        windowRegistry.dockBadge.ended(source)
+        for store in [self] + otherWindowStores {
+            store.cliActivityTopologyVersion &+= 1
+            store.sessionAttentionTracker.setKnownActivity(nil, for: source)
+            var next = store.unseenFinishedTurns
+            next.markSeen(source)
+            store.applyUnseenFinishedTurns(next)
+            if let id = source.conversationID, store.detachedCLIActivities[id] != nil {
+                store.detachedCLIActivities[id] = nil
+            }
+        }
+    }
+
+    func adoptAttentionForLinkedOrMovedTab(_ tab: TerminalSession) {
+        sessionAttentionTracker.setKnownActivity(tab.cliActivity, for: tab.attentionSource)
+        if tab.hasUnseenFinishedTurn {
+            var next = unseenFinishedTurns
+            next.markUnseen(tab.attentionSource)
+            applyUnseenFinishedTurns(next)
+        }
     }
 
     /// Mark as Read in a tab's menu, or a click on the row of the tab already shown.

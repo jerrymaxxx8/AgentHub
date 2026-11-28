@@ -39,7 +39,7 @@ struct AntigravityActivityEndToEndTests {
         try await app.resume("Check the references")
 
         try await app.stopForAnswer(in: "Clean the build")
-        #expect(try app.rowStatus(of: "Clean the build") == .running(.needsInput(reason: nil)))
+        #expect(try app.rowStatus(of: "Clean the build") == .needsInputUnseen(reason: nil))
         #expect(app.waitingForYou.titles == ["Clean the build"])
         #expect(app.notifications.map(\.reason) == [.needsInput(reason: nil)])
 

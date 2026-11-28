@@ -16,7 +16,7 @@ struct UnseenFinishedTurnsTests {
         #expect(unseen.contains(source))
         unseen.update(after: idle, events: [], isInView: { _ in false })
         #expect(unseen.contains(source))
-        unseen.update(after: idle, events: [], isInView: { _ in true })
+        unseen.markSeen(source)
         #expect(!unseen.contains(source))
         #expect(unseen.isEmpty)
     }
@@ -33,7 +33,7 @@ struct UnseenFinishedTurnsTests {
         #expect(!unseen.contains(source))
     }
 
-    @Test func aCLIStoppingForYourAnswerIsNotMarked() {
+    @Test func aCLIStoppingForYourAnswerIsMarkedUntilRead() {
         var unseen = UnseenFinishedTurns()
         let source = SessionAttentionSource.detachedTmux(conversationID: "a")
 
@@ -42,16 +42,21 @@ struct UnseenFinishedTurnsTests {
             events: [SessionAttentionEvent(source: source, reason: .needsInput(reason: nil))],
             isInView: { _ in false }
         )
+        #expect(unseen.contains(source))
+        unseen.update(after: [.init(source: source, activity: nil)], events: [], isInView: { _ in false })
+        #expect(unseen.contains(source))
+        unseen.markSeen(source)
+        unseen.update(after: [.init(source: source, activity: .needsInput(reason: nil))], events: [], isInView: { _ in false })
         #expect(!unseen.contains(source))
     }
 
-    @Test func aNewTurnStartingOutOfViewKeepsTheMark() {
+    @Test func aNewTurnStartingOutOfViewClearsThePreviousMark() {
         var unseen = UnseenFinishedTurns()
         let source = SessionAttentionSource.detachedTmux(conversationID: "a")
 
         unseen.update(after: [.init(source: source, activity: .idle)], events: [Self.finished(source)], isInView: { _ in false })
         unseen.update(after: [.init(source: source, activity: .working)], events: [], isInView: { _ in false })
-        #expect(unseen.contains(source))
+        #expect(!unseen.contains(source))
     }
 
     @Test func aCLIThatStopsRunningIsForgotten() {

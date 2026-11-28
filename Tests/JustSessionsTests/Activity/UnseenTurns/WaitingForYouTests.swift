@@ -2,8 +2,8 @@ import Testing
 @testable import JustSessions
 
 struct WaitingForYouTests {
-    @Test func aCLIStoppedForYourAnswerWaitsOnYouWhetherOrNotItsLastTurnWasSeen() {
-        #expect(WaitingForYou.includes(activity: .needsInput(reason: "input needed"), hasUnseenFinishedTurn: false))
+    @Test func onlyAnUnreadInputRequestIsListedInTheBell() {
+        #expect(!WaitingForYou.includes(activity: .needsInput(reason: "input needed"), hasUnseenFinishedTurn: false))
         #expect(WaitingForYou.includes(activity: .needsInput(reason: nil), hasUnseenFinishedTurn: true))
     }
 

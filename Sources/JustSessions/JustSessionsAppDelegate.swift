@@ -34,6 +34,11 @@ final class JustSessionsAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        DockBadge.shared.clear()
+        WorkspaceWindowRegistry.shared.markFrontmostAttentionSourcesRead()
+    }
+
     /// Port forwards and logins made with Connect… end with the app; nothing it typed for them is kept.
     func applicationWillTerminate(_ notification: Notification) {
         SSHPortForwards.shared.endAll()

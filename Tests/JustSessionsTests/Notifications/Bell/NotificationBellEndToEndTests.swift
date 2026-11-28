@@ -41,14 +41,15 @@ struct NotificationBellEndToEndTests {
         try await app.stopForAnswer(in: "Revise the abstract")
         #expect(app.notificationBellTitles == ["Revise the abstract"])
         #expect(app.notificationBellReasons == [.needsInput(reason: "permission prompt")])
-        let waitingSince = try app.notificationBellEntry(of: "Revise the abstract").waitingSince
+        #expect(try app.notificationBellEntry(of: "Revise the abstract").waitingSince != nil)
 
         try app.select("Revise the abstract")
         #expect(app.notificationBellTitles.isEmpty)
-        // Looking at it does not answer it, so it is listed again, still waiting since it stopped.
+        // A read request stays off the bell, even after switching away, until another request arrives.
         try app.select("Check the references")
         await app.followCLIsOnce()
-        #expect(try app.notificationBellEntry(of: "Revise the abstract").waitingSince == waitingSince)
+        #expect(app.notificationBellTitles.isEmpty)
+        #expect(try app.rowStatus(of: "Revise the abstract") == .running(.needsInput(reason: "permission prompt")))
 
         try app.select("Revise the abstract")
         try await app.sendPrompt("Yes", in: "Revise the abstract")

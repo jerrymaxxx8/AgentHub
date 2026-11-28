@@ -72,7 +72,7 @@ struct UnseenFinishedTurnEndToEndTests {
         #expect(app.waitingForYou.titles.isEmpty)
     }
 
-    @Test func aCLIStoppedForYourAnswerWaitsForYouWithoutADotUntilYouAnswer() async throws {
+    @Test func anUnreadQuestionBecomesAReadQuestionUntilYouAnswer() async throws {
         guard let app = try UnseenTurnSandboxApp.make() else { return }
         defer { app.tearDown() }
         try await app.saveSession("Revise the abstract", of: .claude)
@@ -82,7 +82,7 @@ struct UnseenFinishedTurnEndToEndTests {
         try await app.resume("Check the references")
 
         try await app.stopForAnswer(in: "Revise the abstract")
-        #expect(try app.rowStatus(of: "Revise the abstract") == .running(.needsInput(reason: "permission prompt")))
+        #expect(try app.rowStatus(of: "Revise the abstract") == .needsInputUnseen(reason: "permission prompt"))
         // A project sums up its CLIs, so it shows no one CLI's reason.
         #expect(try app.projectStatus(of: "Revise the abstract") == .running(.needsInput(reason: nil)))
         #expect(app.waitingForYou.titles == ["Revise the abstract"])
@@ -90,7 +90,8 @@ struct UnseenFinishedTurnEndToEndTests {
 
         try app.select("Revise the abstract")
         // Looking at it does not answer it.
-        #expect(app.waitingForYou.titles == ["Revise the abstract"])
+        #expect(app.waitingForYou.titles.isEmpty)
+        #expect(try app.rowStatus(of: "Revise the abstract") == .running(.needsInput(reason: "permission prompt")))
         try await app.sendPrompt("Yes", in: "Revise the abstract")
         #expect(try app.rowStatus(of: "Revise the abstract") == .running(.working))
         #expect(app.waitingForYou.titles.isEmpty)

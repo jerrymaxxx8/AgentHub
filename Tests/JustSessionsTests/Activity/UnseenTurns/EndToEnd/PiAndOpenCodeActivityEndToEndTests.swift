@@ -39,7 +39,7 @@ struct PiAndOpenCodeActivityEndToEndTests {
         try await app.resume("Check the references")
 
         try await app.stopForAnswer(in: "Clean the build")
-        let waiting = SessionRunStatus.running(.needsInput(reason: StandInActivityCLI.piPromptTitle))
+        let waiting = SessionRunStatus.needsInputUnseen(reason: StandInActivityCLI.piPromptTitle)
         #expect(try app.rowStatus(of: "Clean the build") == waiting)
         #expect(app.waitingForYou.titles == ["Clean the build"])
         #expect(app.notifications.map(\.reason) == [.needsInput(reason: StandInActivityCLI.piPromptTitle)])
@@ -60,7 +60,7 @@ struct PiAndOpenCodeActivityEndToEndTests {
         try await app.resume("Check the references")
 
         try await app.stopForAnswer(in: "Port the parser")
-        #expect(try app.rowStatus(of: "Port the parser") == .running(.needsInput(reason: "permission")))
+        #expect(try app.rowStatus(of: "Port the parser") == .needsInputUnseen(reason: "permission"))
         #expect(try app.projectStatus(of: "Port the parser") == .running(.needsInput(reason: nil)))
         #expect(app.waitingForYou.titles == ["Port the parser"])
         #expect(app.notifications.map(\.reason) == [.needsInput(reason: "permission")])

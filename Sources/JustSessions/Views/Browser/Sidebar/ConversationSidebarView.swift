@@ -349,6 +349,7 @@ struct ConversationSidebarView: View {
         let modifiers = NSEvent.modifierFlags
         if conversation.isSubagent {
             onSelectConversation(conversation)
+            store.markRead(conversationID: conversation.id)
         } else if modifiers.contains(.shift) {
             isSidebarListFocused = true
             sessionSelection.selectRowShownThroughTabWhileNothingIsSelected(listedConversationIDShownThroughTab)

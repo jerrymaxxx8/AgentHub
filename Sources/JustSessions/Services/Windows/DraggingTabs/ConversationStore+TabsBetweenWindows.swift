@@ -25,6 +25,7 @@ extension ConversationStore {
     func bringInTabsFromAnotherWindow(_ incoming: TabsBetweenWindows, at placement: TabStripPlacement, selecting tabID: UUID) {
         defer { persistOpenTabs() }
         for tab in incoming.tabs {
+            adoptAttentionForLinkedOrMovedTab(tab)
             showProjectInSidebar(tab.projectDirectoryKey)
             let host = tab.host
             tab.onProcessFinished = { [weak self] in self?.refresh(host) }

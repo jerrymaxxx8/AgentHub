@@ -1,8 +1,6 @@
 import Foundation
 
-/// The CLIs on this Mac that finished a turn while their terminal was off screen, until you look at them. The
-/// notification about such a turn may be gone from Notification Center; this mark stays while the CLI runs.
-/// A CLI that stops for your answer needs no mark: its status shows that for as long as it waits.
+/// Unread turn completions and input requests, for the lifetime of the running CLI.
 struct UnseenFinishedTurns: Equatable {
     /// Every key each unseen CLI goes by, so a tab stays unseen once it learns its session, and after it closes with
     /// its CLI left running in tmux; see `SessionAttentionSource.activityKeys`.
@@ -14,15 +12,22 @@ struct UnseenFinishedTurns: Equatable {
         source.activityKeys.contains(where: unseenKeys.contains)
     }
 
-    /// After an activity sync: a CLI that just finished a turn or stopped for your answer becomes unread, even while its
-    /// terminal shows, and stays unread until you switch to its tab from another, or it works again, as once you
-    /// answered it in place. A CLI missing from `observations` no longer runs and is forgotten.
-    mutating func update(after observations: [SessionActivityObservation], events: [SessionAttentionEvent]) {
+    /// An unread mark lasts until the terminal is seen, the CLI starts working again, or the CLI ends.
+    /// A momentary unknown activity keeps the mark. Merely finding an idle or waiting CLI does not create one.
+    mutating func update(
+        after observations: [SessionActivityObservation],
+        events: [SessionAttentionEvent],
+        isInView: (SessionAttentionSource) -> Bool
+    ) {
+        guard !unseenKeys.isEmpty || !events.isEmpty else { return }
         let justWantsYou = Set(events.map(\.source))
         var nextKeys: Set<String> = []
         for observation in observations {
             let source = observation.source
-            guard observation.activity != .working, justWantsYou.contains(source) || contains(source) else { continue }
+            guard observation.activity != .working else { continue }
+            if justWantsYou.contains(source) {
+                guard !isInView(source) else { continue }
+            } else if !contains(source) { continue }
             nextKeys.formUnion(source.activityKeys)
         }
         unseenKeys = nextKeys
@@ -31,5 +36,9 @@ struct UnseenFinishedTurns: Equatable {
     /// You looked at the CLI's terminal.
     mutating func markSeen(_ source: SessionAttentionSource) {
         unseenKeys.subtract(source.activityKeys)
+    }
+
+    mutating func markUnseen(_ source: SessionAttentionSource) {
+        unseenKeys.formUnion(source.activityKeys)
     }
 }

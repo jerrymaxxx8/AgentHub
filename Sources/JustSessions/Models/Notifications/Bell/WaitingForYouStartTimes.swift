@@ -42,17 +42,20 @@ struct WaitingForYouStartTimes: Equatable {
         var nextWaits: [String: Wait] = [:]
         for observation in observations {
             let previousWait = wait(of: observation.source)
+            let unread = unseenFinishedTurns.contains(observation.source)
             let reason = WaitingForYou.reason(
                 activity: observation.activity,
-                hasUnseenFinishedTurn: unseenFinishedTurns.contains(observation.source)
+                hasUnseenFinishedTurn: unread
             )
             let nextWait: Wait?
-            if let reason {
+            if observation.activity == nil, unread, let previousWait {
+                // A single unknown reading must not change an unread question into a new completion.
+                nextWait = previousWait
+            } else if let reason {
                 let kind = WaitKind(reason)
                 nextWait = previousWait?.kind == kind ? previousWait : Wait(kind: kind, startTime: now)
             } else {
-                // A CLI that tells nothing for a moment keeps waiting as it did.
-                nextWait = observation.activity == nil ? previousWait : nil
+                nextWait = nil
             }
             guard let nextWait else { continue }
             for key in observation.source.activityKeys { nextWaits[key] = nextWait }

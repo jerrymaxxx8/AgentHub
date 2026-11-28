@@ -10,7 +10,9 @@ struct SessionRunStatusUnseenTests {
 
     @Test func workAnAnswerYouOweOrAnEndedCLIShowsInstead() {
         #expect(SessionRunStatus.running(.working).markingUnseenFinishedTurn(true) == .running(.working))
-        #expect(SessionRunStatus.running(.needsInput(reason: nil)).markingUnseenFinishedTurn(true) == .running(.needsInput(reason: nil)))
+        let waiting = SessionRunStatus.running(.needsInput(reason: "approve"))
+        #expect(waiting.markingUnseenFinishedTurn(true) == .needsInputUnseen(reason: "approve"))
+        #expect(waiting.markingUnseenFinishedTurn(false) == waiting)
         #expect(SessionRunStatus.ended.markingUnseenFinishedTurn(true) == .ended)
         #expect(SessionRunStatus.waitingToBeShown.markingUnseenFinishedTurn(true) == .waitingToBeShown)
     }

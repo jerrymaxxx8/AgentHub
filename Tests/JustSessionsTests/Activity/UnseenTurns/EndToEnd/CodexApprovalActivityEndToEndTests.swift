@@ -19,11 +19,12 @@ struct CodexApprovalActivityEndToEndTests {
         try await app.resume("Check the references")
 
         try await app.codexAsksForApproval(in: "Clean the build")
-        #expect(try app.rowStatus(of: "Clean the build") == .running(.needsInput(reason: nil)))
+        #expect(try app.rowStatus(of: "Clean the build") == .needsInputUnseen(reason: nil))
         #expect(app.waitingForYou.titles == ["Clean the build"])
         #expect(app.notifications.map(\.reason) == [.needsInput(reason: nil)])
 
         try app.select("Clean the build")
+        #expect(try app.rowStatus(of: "Clean the build") == .running(.needsInput(reason: nil)))
         try await app.allowCodexCommand(in: "Clean the build")
         #expect(try app.rowStatus(of: "Clean the build") == .running(.working))
         #expect(app.waitingForYou.titles.isEmpty)

@@ -20,7 +20,7 @@ struct SessionActivitySummary: Equatable {
     init(statuses: [SessionRunStatus]) {
         for status in statuses {
             switch status {
-            case .running(.needsInput): needsInputCount += 1
+            case .running(.needsInput), .needsInputUnseen: needsInputCount += 1
             case .finishedUnseen: finishedUnseenCount += 1
             case .running(.working): workingCount += 1
             case .running(.idle): idleCount += 1

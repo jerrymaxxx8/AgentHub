@@ -149,6 +149,7 @@ final class UnseenTurnSandboxApp {
 
     func bringAppToFront() async {
         notifier.isApplicationActive = true
+        store.markVisibleAttentionSourcesRead()
         await followCLIsOnce()
     }
 

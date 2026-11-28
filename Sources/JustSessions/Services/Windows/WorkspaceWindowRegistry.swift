@@ -6,7 +6,13 @@ import AppKit
 @MainActor
 final class WorkspaceWindowRegistry {
     /// The app's windows. A store made on its own, as in tests, gets a registry of its own and sees no other window.
-    static let shared = WorkspaceWindowRegistry()
+    static let shared = WorkspaceWindowRegistry(dockBadge: .shared)
+
+    let dockBadge: DockBadge
+
+    init(dockBadge: DockBadge = DockBadge()) {
+        self.dockBadge = dockBadge
+    }
 
     let hostSessionWork = HostSessionWorkCoordinator()
     /// So windows refreshing an SSH host at once copy it once.

@@ -53,6 +53,7 @@ final class ConversationStore {
     var sidebarProjectList: SidebarProjectList
     private var terminalSessionsStorage: [TerminalSession] = [] {
         didSet {
+            cliActivityTopologyVersion &+= 1
             windowRegistry.tabsChanged(in: self)
             followTabStateChanges()
             forgetClosedTabsInSplitChoosers()
@@ -77,7 +78,10 @@ final class ConversationStore {
         didSet {
             selectedTerminal?.startNowThatItIsShown()
             guard selectedTerminalID != oldValue else { return }
-            markSelectedTerminalSeen()
+            if selectedTerminalID != nil {
+                attentionPreviewConversationID = nil
+                markVisibleAttentionSourcesRead()
+            }
             selectsShownSplitChooser = false
             if let selectedTerminalID {
                 tabIDsByLastSelected.removeAll { $0 == selectedTerminalID }
@@ -85,11 +89,14 @@ final class ConversationStore {
             }
         }
     }
+    /// The conversation the detail pane is displaying as a read-only transcript, with no terminal selected.
+    @ObservationIgnored var attentionPreviewConversationID: String?
     /// Pairs of tabs linked side by side, as in Chrome's split view, any number of them, with a tab in at most one.
     /// A split outlives the selection; both its terminals show only while one of them is selected, see `shownSplit`.
     private(set) var terminalSplits: [TerminalSplit] = [] {
         didSet {
             forgetClosedTabsInSplitChoosers()
+            if oldValue != terminalSplits { markVisibleAttentionSourcesRead() }
         }
     }
     /// Splits whose other view is still to be chosen, each beside a tab open here in no split, at most one per tab. Like
@@ -178,6 +185,8 @@ final class ConversationStore {
     var codexWaitReader = CodexAppServerWaitReader.forThisApp()
     /// What each CLI on this Mac did at the last activity sync; see `ConversationStore+CLIActivitySync`.
     var sessionAttentionTracker = SessionAttentionTracker()
+    /// Reject a background activity sample whose tab or CLI identity changed while it was collecting data.
+    @ObservationIgnored var cliActivityTopologyVersion: UInt = 0
     /// CLIs on this Mac that finished a turn while off screen; see `ConversationStore+UnseenFinishedTurns`.
     var unseenFinishedTurns = UnseenFinishedTurns()
     /// When each CLI on this Mac started waiting on you; see `ConversationStore+NotificationBell`.
@@ -334,7 +343,7 @@ final class ConversationStore {
                 try Task.checkCancellation()
                 guard let self, self.thisMacRefreshGeneration == generation else { return }
                 self.thisMacRefreshTask = nil
-                self.tmuxSessionNamesByHost[.thisMac] = Set(result.tmuxPaneProcessIDs.keys)
+                self.setTmuxSessionNames(Set(result.tmuxPaneProcessIDs.keys), on: .thisMac)
                 self.thisMacTmuxPaneProcessIDs = result.tmuxPaneProcessIDs
                 self.setInstalledProviders(result.installedProviders, on: .thisMac)
                 self.reloadDispatchLinks()
@@ -907,6 +916,11 @@ final class ConversationStore {
                 // Not a tab that had ended before it came here, as from another window.
                 tab.$hasExited.dropFirst().filter { $0 }.sink { [weak self, weak tab] _ in
                     guard let tab else { return }
+                    // A lost SSH client doesn't tell us whether its remote tmux CLI ended.
+                    if tab.host == .thisMac || tab.tmuxSessionName == nil ||
+                        (tab.exitCode != RemoteHostCommandRunner.connectionFailureExitStatus && !tab.connectionEndedOnPurpose) {
+                        self?.forgetAttentionForEndedCLI(tab.attentionSource)
+                    }
                     self?.noteCLIEnded(in: tab)
                 },
             ]
@@ -1127,6 +1141,9 @@ final class ConversationStore {
         guard let index = terminalSessions.firstIndex(where: { $0.id == id }) else { return }
         defer { persistOpenTabs() }
         let closedTab = terminalSessions[index]
+        if !closedTab.isPlainTerminal, closedTab.tmuxSessionName == nil {
+            forgetAttentionForEndedCLI(closedTab.attentionSource)
+        }
         var remainingTabIDs = terminalSessions.map(\.id)
         remainingTabIDs.remove(at: index)
         let neighborToSelect = TerminalTabOrder.indexToSelect(afterClosingTabAt: index, amongTabProjectKeys: tabGroupKeys)

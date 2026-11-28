@@ -63,5 +63,8 @@ struct SessionPreviewPane: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ThemePalette.contentSurface)
+        .onChange(of: store.selectedTerminalID == nil ? previewedConversation?.id : nil, initial: true) {
+            _, conversationID in store.setAttentionPreview(conversationID)
+        }
     }
 }

@@ -6,6 +6,11 @@ struct SessionAttentionTracker {
     /// The last activity each running CLI told, under every key it goes by.
     private var lastKnownActivities: [String: CLIActivity] = [:]
 
+    /// Transfer a tab's baseline when it moves between windows, or forget it when this CLI actually ends.
+    mutating func setKnownActivity(_ activity: CLIActivity?, for source: SessionAttentionSource) {
+        for key in source.activityKeys { lastKnownActivities[key] = activity }
+    }
+
     /// The CLIs in `observations` that just started wanting you back. A CLI missing from `observations` no longer
     /// runs and is forgotten, so a later CLI of the same session starts afresh.
     mutating func events(after observations: [SessionActivityObservation]) -> [SessionAttentionEvent] {

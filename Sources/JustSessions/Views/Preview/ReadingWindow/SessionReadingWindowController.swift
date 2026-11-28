@@ -4,6 +4,8 @@ import SwiftUI
 @MainActor
 final class SessionReadingWindowController: NSWindowController, NSWindowDelegate {
     let readingWindow: NSWindow
+    let conversationID: String
+    private weak var conversationStore: ConversationStore?
     let requests = SessionReadingRequests()
     /// Where the reader is, starting at `initialPosition`.
     let readingPositionStore = TranscriptReadingPositionStore()
@@ -14,6 +16,8 @@ final class SessionReadingWindowController: NSWindowController, NSWindowDelegate
          userDefaults: UserDefaults = .standard, onClose: @escaping () -> Void) {
         self.onClose = onClose
         self.userDefaults = userDefaults
+        self.conversationID = conversation.id
+        self.conversationStore = store
         if let initialPosition { readingPositionStore.record(initialPosition, for: conversation.id) }
         let content = SessionReadingView(
             store: store, conversation: conversation, readingPositionStore: readingPositionStore, requests: requests
@@ -69,6 +73,10 @@ final class SessionReadingWindowController: NSWindowController, NSWindowDelegate
 
     func windowDidEndLiveResize(_ notification: Notification) {
         saveSize()
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        conversationStore?.markVisibleAttentionSourcesRead()
     }
 
     func windowWillClose(_ notification: Notification) {

@@ -28,14 +28,14 @@ struct WaitingForYouStartTimesTests {
         #expect(startTimes.startTime(of: source) == nil)
         startTimes.update(
             after: [.init(source: source, activity: .needsInput(reason: "input needed"))],
-            unseenFinishedTurns: .init(),
+            unseenFinishedTurns: Self.unseen(source),
             at: Self.at(1)
         )
         #expect(startTimes.startTime(of: source) == Self.at(1))
         // The CLI words what it waits for differently, and still waits.
         startTimes.update(
             after: [.init(source: source, activity: .needsInput(reason: "permission prompt"))],
-            unseenFinishedTurns: .init(),
+            unseenFinishedTurns: Self.unseen(source),
             at: Self.at(2)
         )
         #expect(startTimes.startTime(of: source) == Self.at(1))
@@ -76,13 +76,13 @@ struct WaitingForYouStartTimesTests {
 
         startTimes.update(
             after: [.init(source: source, activity: .needsInput(reason: nil))],
-            unseenFinishedTurns: .init(),
+            unseenFinishedTurns: Self.unseen(source),
             at: Self.at(1)
         )
-        startTimes.update(after: [.init(source: source, activity: nil)], unseenFinishedTurns: .init(), at: Self.at(2))
+        startTimes.update(after: [.init(source: source, activity: nil)], unseenFinishedTurns: Self.unseen(source), at: Self.at(2))
         startTimes.update(
             after: [.init(source: source, activity: .needsInput(reason: nil))],
-            unseenFinishedTurns: .init(),
+            unseenFinishedTurns: Self.unseen(source),
             at: Self.at(3)
         )
         #expect(startTimes.startTime(of: source) == Self.at(1))
@@ -93,10 +93,10 @@ struct WaitingForYouStartTimesTests {
         let source = SessionAttentionSource.detachedTmux(conversationID: "a")
         let waiting = [SessionActivityObservation(source: source, activity: .needsInput(reason: nil))]
 
-        startTimes.update(after: waiting, unseenFinishedTurns: .init(), at: Self.at(1))
+        startTimes.update(after: waiting, unseenFinishedTurns: Self.unseen(source), at: Self.at(1))
         startTimes.update(after: [], unseenFinishedTurns: .init(), at: Self.at(2))
         #expect(startTimes.startTime(of: source) == nil)
-        startTimes.update(after: waiting, unseenFinishedTurns: .init(), at: Self.at(3))
+        startTimes.update(after: waiting, unseenFinishedTurns: Self.unseen(source), at: Self.at(3))
         #expect(startTimes.startTime(of: source) == Self.at(3))
     }
 
@@ -109,18 +109,18 @@ struct WaitingForYouStartTimesTests {
 
         startTimes.update(
             after: [.init(source: newSessionsTab, activity: .needsInput(reason: nil))],
-            unseenFinishedTurns: .init(),
+            unseenFinishedTurns: Self.unseen(newSessionsTab),
             at: Self.at(1)
         )
         startTimes.update(
             after: [.init(source: linkedTab, activity: .needsInput(reason: nil))],
-            unseenFinishedTurns: .init(),
+            unseenFinishedTurns: Self.unseen(linkedTab),
             at: Self.at(2)
         )
         #expect(startTimes.startTime(of: linkedTab) == Self.at(1))
         startTimes.update(
             after: [.init(source: detached, activity: .needsInput(reason: nil))],
-            unseenFinishedTurns: .init(),
+            unseenFinishedTurns: Self.unseen(detached),
             at: Self.at(3)
         )
         #expect(startTimes.startTime(of: detached) == Self.at(1))

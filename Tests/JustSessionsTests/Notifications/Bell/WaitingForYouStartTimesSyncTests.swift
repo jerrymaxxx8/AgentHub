@@ -30,11 +30,16 @@ struct WaitingForYouStartTimesSyncTests {
         store.thisMacTmuxPaneProcessIDs[tmuxSessionName] = cli.processIdentifier
         let registry = ClaudeLiveSessionRegistry(configurationDirectory: directory.appendingPathComponent("claude"))
         try FileManager.default.createDirectory(at: registry.sessionsDirectory, withIntermediateDirectories: true)
-        try #"{"sessionId":"\#(conversation.sessionID)","status":"waiting","waitingFor":"input needed"}"#
-            .write(to: registry.sessionsDirectory.appendingPathComponent("\(cli.processIdentifier).json"), atomically: true, encoding: .utf8)
+        let record = registry.sessionsDirectory.appendingPathComponent("\(cli.processIdentifier).json")
+        try #"{"sessionId":"\#(conversation.sessionID)","status":"busy"}"#
+            .write(to: record, atomically: true, encoding: .utf8)
         let publications = StoreChangeCounter(store) { _ = $0.waitingForYouStartTimes }
         defer { publications.cancel() }
 
+        await store.synchronizeCLIActivity(claudeRegistry: registry)
+        #expect(publications.count == 0)
+        try #"{"sessionId":"\#(conversation.sessionID)","status":"waiting","waitingFor":"input needed"}"#
+            .write(to: record, atomically: true, encoding: .utf8)
         await store.synchronizeCLIActivity(claudeRegistry: registry)
         #expect(publications.count == 1)
         let entry = try #require(store.notificationBellEntries.first)

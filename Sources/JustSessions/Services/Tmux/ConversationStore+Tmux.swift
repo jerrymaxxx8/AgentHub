@@ -19,7 +19,19 @@ extension ConversationStore {
     /// Nothing is published when the names haven't changed, as after most refreshes (PERF-05).
     func setTmuxSessionNames(_ names: Set<String>, on host: SessionHost) {
         guard hosts.contains(host), tmuxSessionNamesByHost[host] != names else { return }
+        let previous = tmuxSessionNamesByHost[host] ?? []
         tmuxSessionNamesByHost[host] = names
+        cliActivityTopologyVersion &+= 1
+        if let sshHost = host.sshDestination, isDisconnected(sshHost) { return }
+        for name in previous.subtracting(names) {
+            guard let session = TmuxSessionName.session(named: name) else { continue }
+            let id = Conversation.id(provider: session.provider, sessionID: session.sessionID, host: host)
+            // A tab still attached to this conversation can report its own end. Its tmux name can transiently
+            // differ from the listing during an asynchronous rename.
+            guard !terminalSessions.contains(where: { $0.isRunning && $0.conversation?.id == id }),
+                  runningTerminalsInOtherWindows[id] == nil else { continue }
+            forgetAttentionForEndedCLI(.detachedTmux(conversationID: id))
+        }
     }
 
     /// A new session's or branch's tab started under a temporary name; once its session is known, it takes the
@@ -42,6 +54,10 @@ extension ConversationStore {
     }
 
     func endTmuxSession(named name: String, on host: SessionHost, remoteRunner: RemoteHostCommandRunner = RemoteHostCommandRunner()) {
+        if let session = TmuxSessionName.session(named: name) {
+            let id = Conversation.id(provider: session.provider, sessionID: session.sessionID, host: host)
+            forgetAttentionForEndedCLI(.detachedTmux(conversationID: id))
+        }
         tmuxSessionNamesByHost[host]?.remove(name)
         switch host {
         case .thisMac:
@@ -63,6 +79,7 @@ extension ConversationStore {
         let tmuxName = session.tmuxSessionName
         let paneProcessID = session.tmuxPaneProcessID
         let canKeepCLIRunning = session.canKeepCLIRunningAfterClose
+        if endingTmuxSession, tmuxName != nil { forgetAttentionForEndedCLI(session.attentionSource) }
         closeTerminal(id)
         guard let tmuxName else { return }
         if endingTmuxSession {

@@ -62,7 +62,7 @@ struct UnseenFinishedTurnSyncTests {
         #expect(fixture.tab.hasUnseenFinishedTurn)
 
         fixture.notifier.isApplicationActive = true
-        await fixture.synchronize()
+        store.markVisibleAttentionSourcesRead()
         #expect(!fixture.tab.hasUnseenFinishedTurn)
     }
 
