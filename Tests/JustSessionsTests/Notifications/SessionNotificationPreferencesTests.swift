@@ -17,10 +17,12 @@ struct SessionNotificationPreferencesTests {
         let store = SessionNotificationSettingsStore(userDefaults: settings.userDefaults)
 
         store.setNotifiesWhenTurnFinishes(false)
+        store.setShowsDockBadge(false)
 
         let reopened = SessionNotificationSettingsStore(userDefaults: settings.userDefaults).preferences
         #expect(reopened.allows(.needsInput(reason: "input needed")))
         #expect(!reopened.allows(.finishedTurn))
+        #expect(!reopened.showsDockBadge)
     }
 
     @Test func aMissingOrUnknownSavedValueResetsOnlyThatChoice() throws {
@@ -34,5 +36,6 @@ struct SessionNotificationPreferencesTests {
         let preferences = SessionNotificationPreferences.load(from: settings.userDefaults)
         #expect(!preferences.notifiesWhenInputNeeded)
         #expect(preferences.notifiesWhenTurnFinishes)
+        #expect(preferences.showsDockBadge)
     }
 }

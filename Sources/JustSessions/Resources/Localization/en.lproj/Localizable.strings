@@ -1474,6 +1474,8 @@
 	<string>Show Conversation Map</string>
 	<key>Show Sidebar</key>
 	<string>Show Sidebar</string>
+	<key>Show a Dock badge</key>
+	<string>Show a Dock badge</string>
 	<key>Show a tip in the sidebar each time JustSessions opens</key>
 	<string>Show a tip in the sidebar each time JustSessions opens</string>
 	<key>Show all bookmarks, in every session</key>

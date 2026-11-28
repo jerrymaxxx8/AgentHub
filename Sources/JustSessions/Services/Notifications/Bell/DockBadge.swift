@@ -26,7 +26,11 @@ final class DockBadge {
 
     private func refresh() {
         // Each window's list already includes every other window's tabs and this Mac's detached tmux CLIs.
-        let count = WorkspaceWindowRegistry.shared.stores.first?.notificationBellEntries.count ?? 0
+        let count = if SessionNotificationSettingsStore.shared.preferences.showsDockBadge {
+            WorkspaceWindowRegistry.shared.stores.first?.notificationBellEntries.count ?? 0
+        } else {
+            0
+        }
         guard count != shownCount else { return }
         shownCount = count
         NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil

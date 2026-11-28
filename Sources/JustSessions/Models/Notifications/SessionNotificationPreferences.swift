@@ -1,11 +1,12 @@
 import Foundation
 
-/// Which moments post a macOS notification. Both are on until turned off in Settings.
+/// Which moments post a macOS notification and whether the Dock shows a badge.
 struct SessionNotificationPreferences: Codable, Equatable {
     static let userDefaultsKey = "sessionNotifications"
 
     var notifiesWhenInputNeeded = true
     var notifiesWhenTurnFinishes = true
+    var showsDockBadge = true
 
     func allows(_ reason: SessionAttentionReason) -> Bool {
         switch reason {
@@ -33,5 +34,6 @@ extension SessionNotificationPreferences {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         if let isOn = try? container.decode(Bool.self, forKey: .notifiesWhenInputNeeded) { notifiesWhenInputNeeded = isOn }
         if let isOn = try? container.decode(Bool.self, forKey: .notifiesWhenTurnFinishes) { notifiesWhenTurnFinishes = isOn }
+        if let isOn = try? container.decode(Bool.self, forKey: .showsDockBadge) { showsDockBadge = isOn }
     }
 }

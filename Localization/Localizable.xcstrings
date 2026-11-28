@@ -8115,6 +8115,16 @@
         }
       }
     },
+    "Show a Dock badge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 Dock 红点"
+          }
+        }
+      }
+    },
     "Show a tip in the sidebar each time JustSessions opens": {
       "localizations": {
         "zh-Hans": {

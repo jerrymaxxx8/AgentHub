@@ -1524,6 +1524,8 @@
 	<string>显示对话地图</string>
 	<key>Show Sidebar</key>
 	<string>显示侧栏</string>
+	<key>Show a Dock badge</key>
+	<string>显示 Dock 红点</string>
 	<key>Show a tip in the sidebar each time JustSessions opens</key>
 	<string>每次打开 JustSessions 时在侧栏显示一条提示</string>
 	<key>Show all bookmarks, in every session</key>

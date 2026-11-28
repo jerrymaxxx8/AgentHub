@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The notifications part of the General tab: which moments of a session post a macOS notification.
+/// The notification and Dock badge controls on the General settings tab.
 struct NotificationSettingsSection: View {
     @ObservedObject var settingsStore: SessionNotificationSettingsStore
     /// Whether notifications for the app are turned off in System Settings, which overrides the choices here.
@@ -24,6 +24,10 @@ struct NotificationSettingsSection: View {
             Toggle("Finishes its turn", isOn: Binding(
                 get: { settingsStore.preferences.notifiesWhenTurnFinishes },
                 set: { settingsStore.setNotifiesWhenTurnFinishes($0) }
+            ))
+            Toggle("Show a Dock badge", isOn: Binding(
+                get: { settingsStore.preferences.showsDockBadge },
+                set: { settingsStore.setShowsDockBadge($0) }
             ))
             if isTurnedOffInSystemSettings {
                 Text("Notifications for JustSessions are turned off in System Settings > Notifications.")

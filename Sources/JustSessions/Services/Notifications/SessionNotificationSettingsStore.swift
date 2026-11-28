@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// The saved choice of which moments post a macOS notification.
+/// The saved choices for macOS notifications and the Dock badge.
 @MainActor
 final class SessionNotificationSettingsStore: ObservableObject {
     static let shared = SessionNotificationSettingsStore()
@@ -23,6 +23,12 @@ final class SessionNotificationSettingsStore: ObservableObject {
     func setNotifiesWhenTurnFinishes(_ isOn: Bool) {
         var updated = preferences
         updated.notifiesWhenTurnFinishes = isOn
+        update(updated)
+    }
+
+    func setShowsDockBadge(_ isOn: Bool) {
+        var updated = preferences
+        updated.showsDockBadge = isOn
         update(updated)
     }
 
