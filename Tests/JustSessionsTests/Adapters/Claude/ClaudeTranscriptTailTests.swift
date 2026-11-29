@@ -35,8 +35,25 @@ struct ClaudeTranscriptTailTests {
 
         #expect(tail.latestTimestamp == nil)
         #expect(tail.latestCustomTitle == nil)
+        #expect(tail.latestAITitle == nil)
         #expect(tail.relocatedWorkingDirectory == nil)
         #expect(tail.latestModel == nil)
+    }
+
+    @Test func readsTheLastAITitleWithoutHidingAnEarlierCustomTitle() {
+        let tail = ClaudeTranscriptTail(lines: jsonLines([
+            #"{"type":"custom-title","customTitle":"Manual name"}"#,
+            #"{"type":"user","timestamp":"2026-09-24T10:00:00Z","message":{"content":"Keep going"}}"#,
+            #"{"type":"ai-title","aiTitle":"First auto title"}"#,
+            #"{"type":"ai-title","aiTitle":"Latest auto title"}"#,
+            #"{"type":"ai-title","aiTitle":"   "}"#,
+            #"{"type":"assistant","timestamp":"2026-09-24T11:00:00Z","message":{"model":"claude-opus-4-8","content":"Done"}}"#,
+        ]))
+
+        #expect(tail.latestCustomTitle == "Manual name")
+        #expect(tail.latestAITitle == "Latest auto title")
+        #expect(tail.latestTimestamp == ConversationMetadata.date("2026-09-24T11:00:00Z"))
+        #expect(tail.latestModel == "claude-opus-4-8")
     }
 
     /// Claude Code 2.1.296 writes a `relocated` line when `/cd` moves a session, and again with the session's other

@@ -5,6 +5,9 @@ struct Conversation: Identifiable, Sendable, Equatable {
     let sessionID: String
     let projectPath: String
     private(set) var suggestedTitle: String
+    /// Whether the CLI recorded an explicit user-chosen title (such as Claude Code's `custom-title`), so an appended
+    /// automatic title (`ai-title`) does not overwrite it before the next refresh.
+    private(set) var hasExplicitTitle: Bool
     let updatedAt: Date
     /// For a session on this Mac, the file the CLI wrote. For one on an SSH host, its copy in the local mirror.
     let sourceFile: URL
@@ -28,12 +31,14 @@ struct Conversation: Identifiable, Sendable, Equatable {
         sourceFile: URL,
         host: SessionHost = .thisMac,
         parentSessionID: String? = nil,
-        model: SessionModel? = nil
+        model: SessionModel? = nil,
+        hasExplicitTitle: Bool = false
     ) {
         self.provider = provider
         self.sessionID = sessionID
         self.projectPath = projectPath
         self.suggestedTitle = suggestedTitle
+        self.hasExplicitTitle = hasExplicitTitle
         self.updatedAt = updatedAt
         self.sourceFile = sourceFile
         self.host = host
@@ -43,9 +48,12 @@ struct Conversation: Identifiable, Sendable, Equatable {
         self.projectDirectoryKey = ProjectLocation(host: host, path: projectPath).key
     }
 
-    func withSuggestedTitle(_ title: String) -> Conversation {
+    func withSuggestedTitle(_ title: String, hasExplicitTitle: Bool? = nil) -> Conversation {
         var renamed = self
         renamed.suggestedTitle = title
+        if let hasExplicitTitle {
+            renamed.hasExplicitTitle = hasExplicitTitle
+        }
         return renamed
     }
     func onHost(_ host: SessionHost) -> Conversation {
@@ -58,7 +66,8 @@ struct Conversation: Identifiable, Sendable, Equatable {
             sourceFile: sourceFile,
             host: host,
             parentSessionID: parentSessionID,
-            model: model
+            model: model,
+            hasExplicitTitle: hasExplicitTitle
         )
     }
     /// A subagent's session, listed under the session that started it and only read, never resumed or deleted on its own.

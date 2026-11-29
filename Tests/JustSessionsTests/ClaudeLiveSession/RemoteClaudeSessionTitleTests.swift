@@ -29,6 +29,16 @@ struct RemoteClaudeSessionTitleTests {
         #expect(RemoteClaudeSessionTitle.record(inTerminalTitle: title)?.userChosenName == "New name ✓")
     }
 
+    @Test func anAutomaticAITitleBacksUpAnUnnamedRegistryAsAutomaticName() throws {
+        let title = try Self.title(
+            record: ["sessionId": Self.sessionID, "status": "idle"],
+            transcript: ["type": "ai-title", "sessionId": Self.sessionID, "aiTitle": "Auto remote title"]
+        )
+        let record = try #require(RemoteClaudeSessionTitle.record(inTerminalTitle: title))
+        #expect(record.userChosenName == nil)
+        #expect(record.automaticName == "Auto remote title")
+    }
+
     @Test func aCurrentRegistryNameWinsOverACachedTranscriptLine() throws {
         let title = try Self.title(
             record: ["sessionId": Self.sessionID, "name": "Current name", "nameSource": "user", "status": "idle"],

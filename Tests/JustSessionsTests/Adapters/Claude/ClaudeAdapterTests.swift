@@ -278,4 +278,34 @@ struct ClaudeAdapterTests {
 
         #expect(try folder.discover().first?.suggestedTitle == "Renamed with /rename")
     }
+
+    @Test func aiTitleBeatsFirstPromptAndStaysBehindCustomTitleAndMetaFallbackSkipsCaveat() throws {
+        let folder = try ClaudeProjectFolderFixture()
+        defer { folder.remove() }
+        let aiNamed = UUID().uuidString
+        let customAndAI = UUID().uuidString
+        let caveatThenPrompt = UUID().uuidString
+        try folder.writeTranscript(aiNamed, lines: [
+            #"{"type":"user","cwd":"/Users/me/app","isMeta":true,"message":{"content":"<local-command-caveat>note</local-command-caveat>"}}"#,
+            #"{"type":"user","cwd":"/Users/me/app","message":{"content":"Help tune statusline"}}"#,
+            #"{"type":"ai-title","aiTitle":"Claude Code 终端界面设置与状态栏","sessionId":"\#(aiNamed)"}"#,
+        ])
+        try folder.writeTranscript(customAndAI, lines: [
+            #"{"type":"user","cwd":"/Users/me/app","message":{"content":"Help tune statusline"}}"#,
+            #"{"type":"custom-title","customTitle":"My custom name","sessionId":"\#(customAndAI)"}"#,
+            #"{"type":"ai-title","aiTitle":"Auto title after rename","sessionId":"\#(customAndAI)"}"#,
+        ])
+        try folder.writeTranscript(caveatThenPrompt, lines: [
+            #"{"type":"user","cwd":"/Users/me/app","isMeta":true,"message":{"content":"<local-command-caveat>note</local-command-caveat>"}}"#,
+            #"{"type":"user","cwd":"/Users/me/app","message":{"content":"Real first question"}}"#,
+        ])
+
+        let found = try folder.discoveredConversationsBySessionID()
+        #expect(found[aiNamed]?.suggestedTitle == "Claude Code 终端界面设置与状态栏")
+        #expect(found[aiNamed]?.hasExplicitTitle == false)
+        #expect(found[customAndAI]?.suggestedTitle == "My custom name")
+        #expect(found[customAndAI]?.hasExplicitTitle == true)
+        #expect(found[caveatThenPrompt]?.suggestedTitle == "Real first question")
+        #expect(found[caveatThenPrompt]?.hasExplicitTitle == false)
+    }
 }

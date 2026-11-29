@@ -66,7 +66,18 @@ enum RemoteClaudeActivityRelay {
               size=$(wc -c < "$transcript")
               if [ "$size" != "$transcript_size" ]; then
                 latest=$(tail -c 65536 "$transcript" | grep -F '"type":"custom-title"' | tail -n 1)
-                case $latest in *'}') title_line=$latest ;; esac
+                case $latest in
+                *'}') title_line=$latest ;;
+                *)
+                  case $title_line in
+                  *'"type":"custom-title"'*) ;;
+                  *)
+                    latest=$(tail -c 65536 "$transcript" | grep -F '"type":"ai-title"' | tail -n 1)
+                    case $latest in *'}') title_line=$latest ;; esac
+                    ;;
+                  esac
+                  ;;
+                esac
                 transcript_size=$size
               fi
             fi

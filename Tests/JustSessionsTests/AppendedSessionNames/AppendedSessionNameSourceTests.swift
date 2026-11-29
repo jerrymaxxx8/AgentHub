@@ -31,6 +31,22 @@ struct AppendedSessionNameSourceTests {
         #expect(AppendedSessionNameSource.latestName(for: .fixture(provider: .claude), amongLines: lines) == "second-name")
     }
 
+    @Test func claudeCodeReadsAppendedAITitleAndPrefersCustomTitle() {
+        let aiOnlyLines = jsonLines([
+            #"{"type":"ai-title","aiTitle":"First auto","sessionId":"s"}"#,
+            #"{"type":"ai-title","aiTitle":"Latest auto","sessionId":"s"}"#,
+        ])
+        let aiResult = AppendedSessionNameSource.latestAppendedName(for: .fixture(provider: .claude), amongLines: aiOnlyLines)
+        #expect(aiResult == .init(value: "Latest auto", isExplicit: false))
+
+        let mixedLines = jsonLines([
+            #"{"type":"custom-title","customTitle":"Manual name","sessionId":"s"}"#,
+            #"{"type":"ai-title","aiTitle":"Later auto","sessionId":"s"}"#,
+        ])
+        let mixedResult = AppendedSessionNameSource.latestAppendedName(for: .fixture(provider: .claude), amongLines: mixedLines)
+        #expect(mixedResult == .init(value: "Manual name", isExplicit: true))
+    }
+
     @Test func piTakesTheLastSessionInfoName() {
         let lines = jsonLines([
             #"{"type":"session_info","name":"Pi name"}"#,

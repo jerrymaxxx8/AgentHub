@@ -80,6 +80,21 @@ struct ClaudeTranscriptHeadTests {
         #expect(head.workingDirectory == nil)
         #expect(head.firstPrompt == nil)
         #expect(head.customTitle == nil)
+        #expect(head.aiTitle == nil)
         #expect(!head.isSidechain)
+    }
+
+    @Test func skipsMetaAndInjectedMarkupRecordsWhenFindingFirstPromptAndReadsAITitle() {
+        let head = ClaudeTranscriptHead(lines: jsonLines([
+            #"{"type":"user","cwd":"/Users/me/app","isMeta":true,"message":{"content":"<local-command-caveat>Command output</local-command-caveat>"}}"#,
+            #"{"type":"user","cwd":"/Users/me/app","message":{"content":"<command-name>/statusline</command-name>"}}"#,
+            #"{"type":"user","cwd":"/Users/me/app","message":{"content":[{"type":"text","text":"<ide_opened_file>foo</ide_opened_file>"},{"type":"text","text":"Configure Claude Code statusline"}]}}"#,
+            #"{"type":"ai-title","aiTitle":"Claude Code 状态栏配置"}"#,
+        ]))
+
+        #expect(head.workingDirectory == "/Users/me/app")
+        #expect(head.firstPrompt == "Configure Claude Code statusline")
+        #expect(head.aiTitle == "Claude Code 状态栏配置")
+        #expect(head.customTitle == nil)
     }
 }

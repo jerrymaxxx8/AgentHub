@@ -13,6 +13,7 @@ struct ClaudeTranscriptHead: Sendable, Codable {
     /// What the user typed in the first user message that holds a prompt; see `ClaudeUserPromptText`.
     private(set) var firstPrompt: String?
     private(set) var customTitle: String?
+    private(set) var aiTitle: String?
     /// Whether a line read is marked `isSidechain`.
     private(set) var isSidechain = false
 
@@ -46,8 +47,17 @@ struct ClaudeTranscriptHead: Sendable, Codable {
         guard let record = ConversationMetadata.object(from: line) else { return }
         workingDirectory = workingDirectory ?? record["cwd"] as? String
         isSidechain = isSidechain || record["isSidechain"] as? Bool == true
-        if record["type"] as? String == "custom-title" {
-            customTitle = record["customTitle"] as? String
+        let recordType = record["type"] as? String
+        if recordType == "custom-title" {
+            let title = record["customTitle"] as? String
+            if !ConversationMetadata.cleanTitle(title, fallback: "").isEmpty {
+                customTitle = title
+            }
+        } else if recordType == "ai-title" {
+            let title = record["aiTitle"] as? String
+            if !ConversationMetadata.cleanTitle(title, fallback: "").isEmpty {
+                aiTitle = title
+            }
         }
         if firstPrompt == nil {
             firstPrompt = ClaudeUserPromptText.text(ofRecord: record)

@@ -29,7 +29,13 @@ extension ConversationStore {
             guard let tab = tabsByID[lookup.tabID], tab.isRunning,
                   let conversation = tab.conversation, conversation.id == lookup.conversation.id,
                   AppendedSessionNameSource.file(for: conversation, codexDirectory: codexDirectory) == lookup.file else { continue }
-            applyChosenName(name.value, toSessionID: conversation.sessionID, provider: conversation.provider, shownIn: tab)
+            applyChosenName(
+                name.value,
+                toSessionID: conversation.sessionID,
+                provider: conversation.provider,
+                shownIn: tab,
+                isExplicit: name.isExplicit
+            )
         }
     }
 }

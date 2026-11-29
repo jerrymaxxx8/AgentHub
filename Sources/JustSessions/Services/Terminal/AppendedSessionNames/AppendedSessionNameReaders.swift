@@ -11,6 +11,7 @@ actor AppendedSessionNameReaders {
     struct Name: Sendable {
         let lookup: Lookup
         let value: String
+        let isExplicit: Bool
     }
 
     private var readersByFile: [URL: AppendedJSONLinesReader] = [:]
@@ -31,8 +32,8 @@ actor AppendedSessionNameReaders {
             readersByFile[file] = reader
             guard !lines.isEmpty else { continue }
             for target in targets {
-                if let name = AppendedSessionNameSource.latestName(for: target.conversation, amongLines: lines) {
-                    names.append(Name(lookup: target, value: name))
+                if let name = AppendedSessionNameSource.latestAppendedName(for: target.conversation, amongLines: lines) {
+                    names.append(Name(lookup: target, value: name.value, isExplicit: name.isExplicit))
                 }
             }
         }

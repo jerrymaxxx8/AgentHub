@@ -21,10 +21,10 @@ struct ClaudeAdapter: ConversationAdapter {
     }
 
     /// Shared by every Claude Code adapter, this Mac's and each SSH host's mirror, which keep their files apart.
-    private static let transcriptHeads = SessionFileSummaryCache<ClaudeTranscriptHead>(persistenceFile: SessionSummaryCacheLocation.file(named: "claude-heads"))
-    /// Named for the version of the tail it keeps: tails kept before `relocated` lines were read would leave a session
-    /// moved with `/cd` under the folder it started in.
-    private static let transcriptTails = SessionFileSummaryCache<ClaudeTranscriptTail>(persistenceFile: SessionSummaryCacheLocation.file(named: "claude-tails-3"))
+    private static let transcriptHeads = SessionFileSummaryCache<ClaudeTranscriptHead>(persistenceFile: SessionSummaryCacheLocation.file(named: "claude-heads-2"))
+    /// Named for the version of the tail it keeps: tails kept before `relocated` or `ai-title` lines were read would
+    /// miss sessions moved with `/cd` or auto-generated titles.
+    private static let transcriptTails = SessionFileSummaryCache<ClaudeTranscriptTail>(persistenceFile: SessionSummaryCacheLocation.file(named: "claude-tails-4"))
     private static let subagentSessions = SessionFileSummaryCache<ClaudeSubagentSession>(persistenceFile: SessionSummaryCacheLocation.file(named: "claude-subagents-2"))
 
     func discover(cancellation: ConversationDiscoveryCancellation) throws -> [Conversation] {
@@ -91,12 +91,17 @@ struct ClaudeAdapter: ConversationAdapter {
                 ?? index.originalProjectPath else {
             return nil
         }
+        let explicitTitle = [tail.latestCustomTitle, indexEntry?.customTitle, head.customTitle]
+            .compactMap { $0 }
+            .first { !ConversationMetadata.cleanTitle($0, fallback: "").isEmpty }
+        let automaticTitle = [tail.latestAITitle, head.aiTitle]
+            .compactMap { $0 }
+            .first { !ConversationMetadata.cleanTitle($0, fallback: "").isEmpty }
+        let promptTitle = [indexEntry?.firstPrompt, head.firstPrompt]
+            .compactMap { $0 }
+            .first { !ConversationMetadata.cleanTitle($0, fallback: "").isEmpty }
         let title = ConversationMetadata.cleanTitle(
-            tail.latestCustomTitle
-                ?? indexEntry?.customTitle
-                ?? head.customTitle
-                ?? indexEntry?.firstPrompt
-                ?? head.firstPrompt,
+            explicitTitle ?? automaticTitle ?? promptTitle,
             fallback: ConversationMetadata.untitledConversationTitle
         )
         let updatedAt = [indexEntry?.modifiedAt, tail.latestTimestamp].compactMap { $0 }.max()
@@ -108,7 +113,8 @@ struct ClaudeAdapter: ConversationAdapter {
             suggestedTitle: title,
             updatedAt: updatedAt,
             sourceFile: file,
-            model: SessionModel(id: tail.latestModel)
+            model: SessionModel(id: tail.latestModel),
+            hasExplicitTitle: explicitTitle != nil
         )
     }
 

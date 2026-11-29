@@ -412,10 +412,19 @@ final class ConversationStore {
         titleAliases.title(for: conversation)
     }
 
-    func applySuggestedTitle(_ title: String, toSessionID sessionID: String, provider: ConversationProvider, on host: SessionHost) {
-        guard let index = conversations.firstIndex(where: { $0.provider == provider && $0.host == host && $0.sessionID == sessionID }),
-              conversations[index].suggestedTitle != title else { return }
-        conversations[index] = conversations[index].withSuggestedTitle(title)
+    func applySuggestedTitle(
+        _ title: String,
+        toSessionID sessionID: String,
+        provider: ConversationProvider,
+        on host: SessionHost,
+        isExplicit: Bool = false
+    ) {
+        guard let index = conversations.firstIndex(where: { $0.provider == provider && $0.host == host && $0.sessionID == sessionID }) else { return }
+        let current = conversations[index]
+        if !isExplicit, current.hasExplicitTitle { return }
+        let nextHasExplicitTitle = current.hasExplicitTitle || isExplicit
+        guard current.suggestedTitle != title || current.hasExplicitTitle != nextHasExplicitTitle else { return }
+        conversations[index] = current.withSuggestedTitle(title, hasExplicitTitle: nextHasExplicitTitle)
     }
 
     func rename(_ conversation: Conversation, to proposedTitle: String) {

@@ -27,18 +27,28 @@ extension ConversationStore {
     }
 
     func applyLiveName(from record: ClaudeLiveSessionRecord, to session: TerminalSession) {
-        guard let liveName = record.userChosenName else { return }
+        let liveName: String
+        let isExplicit: Bool
+        if let userChosenName = record.userChosenName {
+            liveName = userChosenName
+            isExplicit = true
+        } else if let automaticName = record.automaticName {
+            liveName = automaticName
+            isExplicit = false
+        } else {
+            return
+        }
         // Until the tab follows its CLI to the session it moved to, which waits for a refresh to list that session, the
         // name shows on the tab alone: the row of the session the tab is still linked to keeps its own (LIV-01).
         if let linkedConversation = session.conversation, linkedConversation.sessionID != record.sessionID {
             guard var unlisted = session.unlistedClaudeSession, unlisted.sessionID == record.sessionID else { return }
-            if unlisted.chosenName != liveName {
+            if (isExplicit || unlisted.chosenName == nil), unlisted.chosenName != liveName {
                 unlisted.chosenName = liveName
                 session.unlistedClaudeSession = unlisted
             }
             if let title = titleWhileWaitingForUnlistedSession(of: session) { session.updateDisplayTitle(title) }
             return
         }
-        applyChosenName(liveName, toSessionID: record.sessionID, provider: .claude, shownIn: session)
+        applyChosenName(liveName, toSessionID: record.sessionID, provider: .claude, shownIn: session, isExplicit: isExplicit)
     }
 }

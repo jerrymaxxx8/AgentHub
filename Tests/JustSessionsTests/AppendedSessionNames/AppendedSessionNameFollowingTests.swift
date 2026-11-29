@@ -63,6 +63,64 @@ struct AppendedSessionNameFollowingTests {
         #expect(fixture.store.conversation(withID: fixture.conversation.id)?.suggestedTitle == "Session")
     }
 
+    @Test func claudeAITitleUpdatesLiveButNeverOverwritesCustomTitleOrAppRename() async throws {
+        let folder = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let settings = try IsolatedUserDefaults()
+        defer { settings.removeSuite() }
+        let file = folder.appendingPathComponent("\(UUID().uuidString).jsonl")
+        try Data("{}\n".utf8).write(to: file)
+        let conversation = Conversation.fixture(provider: .claude, title: "Initial", projectPath: folder.path, sourceFile: file)
+        let store = ConversationStore(adapters: [], userDefaults: settings.userDefaults, startsBackgroundPolling: false)
+        defer { store.closeAllTerminals() }
+        store.replaceConversations(on: .thisMac, with: [conversation])
+        let tab = TerminalSession(
+            engine: .swiftTerm, conversation: conversation, provider: .claude, projectPath: folder.path,
+            action: .resume, displayTitle: "Initial",
+            command: NativeCLICommand(executablePath: "/usr/bin/true", arguments: [], workingDirectory: folder.path, environment: [])
+        )
+        store.openTerminal(tab)
+        let readers = AppendedSessionNameReaders()
+        await store.followAppendedSessionNames(readers: readers, codexDirectory: folder)
+
+        func append(_ line: String) throws {
+            let handle = try FileHandle(forWritingTo: file)
+            defer { try? handle.close() }
+            try handle.seekToEnd()
+            try handle.write(contentsOf: Data((line + "\n").utf8))
+        }
+
+        // 1. Auto ai-title updates live.
+        try append(#"{"type":"ai-title","aiTitle":"Auto title 1","sessionId":"\#(conversation.sessionID)"}"#)
+        await store.followAppendedSessionNames(readers: readers, codexDirectory: folder)
+        #expect(tab.displayTitle == "Auto title 1")
+        #expect(store.conversation(withID: conversation.id)?.suggestedTitle == "Auto title 1")
+        #expect(store.conversation(withID: conversation.id)?.hasExplicitTitle == false)
+
+        // 2. Manual /rename custom-title overrides ai-title.
+        try append(#"{"type":"custom-title","customTitle":"Manual /rename","sessionId":"\#(conversation.sessionID)"}"#)
+        await store.followAppendedSessionNames(readers: readers, codexDirectory: folder)
+        #expect(tab.displayTitle == "Manual /rename")
+        #expect(store.conversation(withID: conversation.id)?.suggestedTitle == "Manual /rename")
+        #expect(store.conversation(withID: conversation.id)?.hasExplicitTitle == true)
+
+        // 3. Repeated ai-title appended afterwards must NOT overwrite manual /rename.
+        try append(#"{"type":"ai-title","aiTitle":"Auto title 2","sessionId":"\#(conversation.sessionID)"}"#)
+        await store.followAppendedSessionNames(readers: readers, codexDirectory: folder)
+        #expect(tab.displayTitle == "Manual /rename")
+        #expect(store.conversation(withID: conversation.id)?.suggestedTitle == "Manual /rename")
+
+        // 4. App-side rename always wins over subsequent CLI renames.
+        let latest = try #require(store.conversation(withID: conversation.id))
+        store.rename(latest, to: "App alias")
+        try append(#"{"type":"custom-title","customTitle":"Second /rename","sessionId":"\#(conversation.sessionID)"}"#)
+        await store.followAppendedSessionNames(readers: readers, codexDirectory: folder)
+        #expect(tab.displayTitle == "App alias")
+        let afterSecondRename = try #require(store.conversation(withID: conversation.id))
+        #expect(store.title(for: afterSecondRename) == "App alias")
+        #expect(afterSecondRename.suggestedTitle == "Second /rename")
+    }
+
     @MainActor
     private struct Fixture {
         let folder: URL

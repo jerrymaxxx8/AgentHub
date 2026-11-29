@@ -6,6 +6,8 @@ struct ClaudeLiveSessionRecord: Sendable, Equatable {
     let sessionID: String
     /// Set only when the user chose the name, e.g. with `/rename`.
     let userChosenName: String?
+    /// Automatic session title relayed from a remote transcript's `ai-title` line when no user-chosen name is present.
+    let automaticName: String?
     /// What the CLI is doing, from `status`; nil for a status this app does not know.
     let activity: CLIActivity?
 
@@ -15,7 +17,24 @@ struct ClaudeLiveSessionRecord: Sendable, Equatable {
               ConversationMetadata.isValidSessionID(sessionID) else { return nil }
         self.sessionID = sessionID
         self.userChosenName = Self.userChosenName(from: object)
+        self.automaticName = nil
         self.activity = Self.activity(status: object["status"] as? String, waitingFor: object["waitingFor"] as? String)
+    }
+
+    private init(sessionID: String, userChosenName: String?, automaticName: String?, activity: CLIActivity?) {
+        self.sessionID = sessionID
+        self.userChosenName = userChosenName
+        self.automaticName = automaticName
+        self.activity = activity
+    }
+
+    func withAutomaticName(_ name: String) -> ClaudeLiveSessionRecord {
+        ClaudeLiveSessionRecord(
+            sessionID: sessionID,
+            userChosenName: userChosenName,
+            automaticName: name,
+            activity: activity
+        )
     }
 
     /// `/rename` marks the name with `nameSource` "user"; derived or unmarked names are not a deliberate title.
