@@ -42,6 +42,14 @@ extension ConversationStore {
         // name shows on the tab alone: the row of the session the tab is still linked to keeps its own (LIV-01).
         if let linkedConversation = session.conversation, linkedConversation.sessionID != record.sessionID {
             guard var unlisted = session.unlistedClaudeSession, unlisted.sessionID == record.sessionID else { return }
+            if isExplicit {
+                let unlistedConversationID = Conversation.id(provider: .claude, sessionID: unlisted.sessionID, host: session.host)
+                clearTitleAliasIfSuperseded(
+                    byExplicitCLITitle: liveName,
+                    currentSuggestedTitle: unlisted.chosenName,
+                    conversationID: unlistedConversationID
+                )
+            }
             if (isExplicit || unlisted.chosenName == nil), unlisted.chosenName != liveName {
                 unlisted.chosenName = liveName
                 session.unlistedClaudeSession = unlisted

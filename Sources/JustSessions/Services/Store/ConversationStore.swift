@@ -388,6 +388,12 @@ final class ConversationStore {
             .sorted { $0.updatedAt > $1.updatedAt }
         if subagentConversations != updatedSubagents { subagentConversations = updatedSubagents }
         if conversations != updatedConversations { conversations = updatedConversations }
+        if titleAliases.needsReconcile(with: topLevelConversations) {
+            changeSavedCustomization(\.titleAliases) { _ = $0.reconcile(with: topLevelConversations) }
+            for store in storesSharingCustomizations where store !== self {
+                store.synchronizeTerminalTitles()
+            }
+        }
         synchronizeTerminalTitles()
         reopenWaitingTabs(on: host, discardMissingSessions: discardMissingReopeningTabs)
     }
@@ -430,6 +436,28 @@ final class ConversationStore {
     func rename(_ conversation: Conversation, to proposedTitle: String) {
         changeSavedCustomization(\.titleAliases) { $0.rename(conversation, to: proposedTitle) }
         for store in storesSharingCustomizations { store.synchronizeTerminalTitles() }
+    }
+
+    func clearTitleAliasIfSuperseded(
+        byExplicitCLITitle newTitle: String,
+        currentSuggestedTitle: String?,
+        conversationID: String
+    ) {
+        guard titleAliases.isAliasSuperseded(
+            byExplicitCLITitle: newTitle,
+            currentSuggestedTitle: currentSuggestedTitle,
+            conversationID: conversationID
+        ) else { return }
+        changeSavedCustomization(\.titleAliases) {
+            $0.clearAliasIfSuperseded(
+                byExplicitCLITitle: newTitle,
+                currentSuggestedTitle: currentSuggestedTitle,
+                conversationID: conversationID
+            )
+        }
+        for store in storesSharingCustomizations where store !== self {
+            store.synchronizeTerminalTitles()
+        }
     }
 
     func projectDisplayName(forProjectPath projectPath: String) -> String {

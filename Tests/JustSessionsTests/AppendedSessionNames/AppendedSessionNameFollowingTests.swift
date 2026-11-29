@@ -110,15 +110,24 @@ struct AppendedSessionNameFollowingTests {
         #expect(tab.displayTitle == "Manual /rename")
         #expect(store.conversation(withID: conversation.id)?.suggestedTitle == "Manual /rename")
 
-        // 4. App-side rename always wins over subsequent CLI renames.
+        // 4. App-side rename overrides CLI name, ignores subsequent ai-title, and yields to a newer explicit /rename.
         let latest = try #require(store.conversation(withID: conversation.id))
         store.rename(latest, to: "App alias")
-        try append(#"{"type":"custom-title","customTitle":"Second /rename","sessionId":"\#(conversation.sessionID)"}"#)
+        try append(#"{"type":"ai-title","aiTitle":"Auto title 3","sessionId":"\#(conversation.sessionID)"}"#)
         await store.followAppendedSessionNames(readers: readers, codexDirectory: folder)
         #expect(tab.displayTitle == "App alias")
+
+        try append(#"{"type":"custom-title","customTitle":"Second /rename","sessionId":"\#(conversation.sessionID)"}"#)
+        await store.followAppendedSessionNames(readers: readers, codexDirectory: folder)
+        #expect(tab.displayTitle == "Second /rename")
         let afterSecondRename = try #require(store.conversation(withID: conversation.id))
-        #expect(store.title(for: afterSecondRename) == "App alias")
+        #expect(store.title(for: afterSecondRename) == "Second /rename")
         #expect(afterSecondRename.suggestedTitle == "Second /rename")
+
+        // 5. Renaming in the app again overrides back.
+        store.rename(afterSecondRename, to: "App alias 2")
+        #expect(tab.displayTitle == "App alias 2")
+        #expect(store.title(for: afterSecondRename) == "App alias 2")
     }
 
     @MainActor

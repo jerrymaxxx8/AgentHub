@@ -16,9 +16,10 @@ extension ConversationStore {
         }
     }
 
-    /// A name the CLI in `tab` gave its session while it runs: the session's row lists it and the tab shows it, unless
-    /// a name given in the app comes first or an automatic title arrives after an explicit CLI rename. A session no
-    /// refresh listed yet shows it on the tab alone.
+    /// A name the CLI in `tab` gave its session while it runs: the session's row lists it and the tab shows it.
+    /// An explicit CLI rename newer than the baseline of an app alias supersedes the app alias; an automatic title
+    /// (`isExplicit == false`) never overwrites an explicit CLI rename or an app alias. A session no refresh listed
+    /// yet shows it on the tab alone.
     func applyChosenName(
         _ name: String,
         toSessionID sessionID: String,
@@ -27,8 +28,16 @@ extension ConversationStore {
         isExplicit: Bool = true
     ) {
         let conversationID = Conversation.id(provider: provider, sessionID: sessionID, host: tab.host)
-        if !isExplicit, conversationIndex.conversation(withID: conversationID)?.hasExplicitTitle == true {
+        let existingConversation = conversationIndex.conversation(withID: conversationID)
+        if !isExplicit, existingConversation?.hasExplicitTitle == true {
             return
+        }
+        if isExplicit {
+            clearTitleAliasIfSuperseded(
+                byExplicitCLITitle: name,
+                currentSuggestedTitle: existingConversation?.suggestedTitle,
+                conversationID: conversationID
+            )
         }
         applySuggestedTitle(name, toSessionID: sessionID, provider: provider, on: tab.host, isExplicit: isExplicit)
         let matchingConversation = conversationIndex.conversation(withID: conversationID)

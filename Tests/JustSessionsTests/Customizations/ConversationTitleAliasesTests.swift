@@ -72,4 +72,66 @@ struct ConversationTitleAliasesTests {
             }
         }
     }
+
+    @Test func laterCLIRenameSupersedesAppAliasAndCanBeOverriddenBack() {
+        var aliases = ConversationTitleAliases()
+        let codex = Conversation.fixture(provider: .codex, title: "Original Codex")
+        aliases.rename(codex, to: "App Codex Name")
+        #expect(aliases.title(for: codex) == "App Codex Name")
+        #expect(!aliases.needsReconcile(with: [codex]))
+
+        // Codex renamed externally -> supersedes app alias.
+        let codexRenamed = codex.withSuggestedTitle("Renamed In Codex")
+        #expect(aliases.needsReconcile(with: [codexRenamed]))
+        #expect(aliases.reconcile(with: [codexRenamed]))
+        #expect(aliases.title(for: codexRenamed) == "Renamed In Codex")
+        #expect(aliases.customTitlesByConversationID[codex.id] == nil)
+        #expect(!aliases.needsReconcile(with: [codexRenamed]))
+
+        // Renaming in the app again overrides the new CLI title.
+        aliases.rename(codexRenamed, to: "App Name 2")
+        #expect(aliases.title(for: codexRenamed) == "App Name 2")
+        #expect(!aliases.needsReconcile(with: [codexRenamed]))
+    }
+
+    @Test func claudeOnlyExplicitRenameSupersedesAppAliasNotAITitle() {
+        var aliases = ConversationTitleAliases()
+        let claude = Conversation.fixture(provider: .claude, title: "Auto 1")
+        aliases.rename(claude, to: "App Claude Name")
+
+        // Automatic ai-title change (hasExplicitTitle == false) must NOT clear the app alias.
+        let claudeAutoUpdated = claude.withSuggestedTitle("Auto 2", hasExplicitTitle: false)
+        #expect(!aliases.needsReconcile(with: [claudeAutoUpdated]))
+        #expect(!aliases.reconcile(with: [claudeAutoUpdated]))
+        #expect(aliases.title(for: claudeAutoUpdated) == "App Claude Name")
+
+        // Explicit /rename (hasExplicitTitle == true) DOES supersede the app alias.
+        let claudeExplicitlyRenamed = claude.withSuggestedTitle("Manual /rename", hasExplicitTitle: true)
+        #expect(aliases.needsReconcile(with: [claudeExplicitlyRenamed]))
+        #expect(aliases.reconcile(with: [claudeExplicitlyRenamed]))
+        #expect(aliases.title(for: claudeExplicitlyRenamed) == "Manual /rename")
+    }
+
+    @Test func legacyAliasesRecordBaselineLazilyAndRepeatedLiveRegistryNameDoesNotClearAlias() throws {
+        let isolatedUserDefaults = try IsolatedUserDefaults()
+        defer { isolatedUserDefaults.removeSuite() }
+        let claude = Conversation.fixture(provider: .claude, title: "Old /rename", hasExplicitTitle: true)
+        isolatedUserDefaults.userDefaults.set([claude.id: "Legacy App Name"], forKey: ConversationTitleAliases.userDefaultsKey)
+
+        var aliases = ConversationTitleAliases.load(from: isolatedUserDefaults.userDefaults)
+        #expect(aliases.title(for: claude) == "Legacy App Name")
+        // First refresh lazily captures baseline without clearing the legacy alias.
+        #expect(aliases.needsReconcile(with: [claude]))
+        #expect(aliases.reconcile(with: [claude]))
+        #expect(aliases.title(for: claude) == "Legacy App Name")
+        #expect(!aliases.needsReconcile(with: [claude]))
+
+        // Repeated poll reporting the same old /rename does not clear the app alias.
+        #expect(!aliases.clearAliasIfSuperseded(byExplicitCLITitle: "Old /rename", currentSuggestedTitle: "Old /rename", conversationID: claude.id))
+        #expect(aliases.title(for: claude) == "Legacy App Name")
+
+        // A genuinely newer /rename clears the app alias.
+        #expect(aliases.clearAliasIfSuperseded(byExplicitCLITitle: "New /rename", currentSuggestedTitle: "Old /rename", conversationID: claude.id))
+        #expect(aliases.customTitlesByConversationID[claude.id] == nil)
+    }
 }
