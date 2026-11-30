@@ -898,6 +898,8 @@
 	<string>Keep running leaves their CLIs running in tmux; click a session to reattach. End sessions stops them. The other tabs' CLIs and shells stop either way.</string>
 	<key>Keep session</key>
 	<string>Keep session</string>
+	<key>Keeps this Mac awake while a session is actively working, including background tmux sessions. The display still sleeps as usual, and the Mac sleeps normally once all sessions are idle, waiting for input, or closed, or when you close the lid.</key>
+	<string>Keeps this Mac awake while a session is actively working, including background tmux sessions. The display still sleeps as usual, and the Mac sleeps normally once all sessions are idle, waiting for input, or closed, or when you close the lid.</string>
 	<key>Keyboard shortcuts</key>
 	<string>Keyboard shortcuts</string>
 	<key>Label</key>
@@ -1208,8 +1210,14 @@
 	<string>Port on the host</string>
 	<key>Port on this Mac</key>
 	<string>Port on this Mac</string>
+	<key>Power</key>
+	<string>Power</string>
 	<key>Prefer Ghostty's renderer? Pick it in Settings → Appearance → Terminal → Engine. New tabs use it.</key>
 	<string>Prefer Ghostty's renderer? Pick it in Settings → Appearance → Terminal → Engine. New tabs use it.</string>
+	<key>Prevent idle sleep while a session is working</key>
+	<string>Prevent idle sleep while a session is working</string>
+	<key>Preventing idle sleep</key>
+	<string>Preventing idle sleep</string>
 	<key>Preview</key>
 	<string>Preview</string>
 	<key>Previous Bookmark</key>

@@ -5122,6 +5122,16 @@
         }
       }
     },
+    "Keeps this Mac awake while a session is actively working, including background tmux sessions. The display still sleeps as usual, and the Mac sleeps normally once all sessions are idle, waiting for input, or closed, or when you close the lid.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在有会话正在执行任务（包括后台 tmux 会话）时保持 Mac 唤醒。屏幕仍会照常息屏，且在所有会话变为空闲、等待输入、关闭或合上盖子后恢复正常休眠。"
+          }
+        }
+      }
+    },
     "Keyboard shortcuts": {
       "localizations": {
         "zh-Hans": {
@@ -6697,12 +6707,42 @@
         }
       }
     },
+    "Power": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电源"
+          }
+        }
+      }
+    },
     "Prefer Ghostty's renderer? Pick it in Settings → Appearance → Terminal → Engine. New tabs use it.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "想用 Ghostty 渲染终端？在 设置 → 外观 → 终端 → 引擎 里选择，之后新开的标签页生效。"
+          }
+        }
+      }
+    },
+    "Prevent idle sleep while a session is working": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话运行期间阻止系统空闲休眠"
+          }
+        }
+      }
+    },
+    "Preventing idle sleep": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阻止空闲休眠"
           }
         }
       }

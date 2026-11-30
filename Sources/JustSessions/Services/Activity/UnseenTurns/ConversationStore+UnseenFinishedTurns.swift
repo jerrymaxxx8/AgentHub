@@ -14,6 +14,7 @@ extension ConversationStore {
     /// A fresh CLI resuming the same history must not inherit an outstanding sample or unread event.
     func forgetAttentionForEndedCLI(_ source: SessionAttentionSource) {
         windowRegistry.dockBadge.ended(source)
+        var clearedDetachedActivity = false
         for store in [self] + otherWindowStores {
             store.cliActivityTopologyVersion &+= 1
             store.sessionAttentionTracker.setKnownActivity(nil, for: source)
@@ -22,8 +23,10 @@ extension ConversationStore {
             store.applyUnseenFinishedTurns(next)
             if let id = source.conversationID, store.detachedCLIActivities[id] != nil {
                 store.detachedCLIActivities[id] = nil
+                clearedDetachedActivity = true
             }
         }
+        if clearedDetachedActivity { windowRegistry.updateIdleSleepAssertion() }
     }
 
     func adoptAttentionForLinkedOrMovedTab(_ tab: TerminalSession) {

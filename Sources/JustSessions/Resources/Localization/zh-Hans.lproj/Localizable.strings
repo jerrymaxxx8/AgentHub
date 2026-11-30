@@ -938,6 +938,8 @@
 	<string>保持运行会让这些 CLI 继续在 tmux 中运行；点击会话即可重新连接。结束会话会停止这些 CLI。其他标签的 CLI 和 shell 无论如何都会停止。</string>
 	<key>Keep session</key>
 	<string>保留会话</string>
+	<key>Keeps this Mac awake while a session is actively working, including background tmux sessions. The display still sleeps as usual, and the Mac sleeps normally once all sessions are idle, waiting for input, or closed, or when you close the lid.</key>
+	<string>在有会话正在执行任务（包括后台 tmux 会话）时保持 Mac 唤醒。屏幕仍会照常息屏，且在所有会话变为空闲、等待输入、关闭或合上盖子后恢复正常休眠。</string>
 	<key>Keyboard shortcuts</key>
 	<string>键盘快捷键</string>
 	<key>Label</key>
@@ -1250,8 +1252,14 @@
 	<string>主机上的端口</string>
 	<key>Port on this Mac</key>
 	<string>此 Mac 上的端口</string>
+	<key>Power</key>
+	<string>电源</string>
 	<key>Prefer Ghostty's renderer? Pick it in Settings → Appearance → Terminal → Engine. New tabs use it.</key>
 	<string>想用 Ghostty 渲染终端？在 设置 → 外观 → 终端 → 引擎 里选择，之后新开的标签页生效。</string>
+	<key>Prevent idle sleep while a session is working</key>
+	<string>会话运行期间阻止系统空闲休眠</string>
+	<key>Preventing idle sleep</key>
+	<string>阻止空闲休眠</string>
 	<key>Preview</key>
 	<string>预览</string>
 	<key>Previous Bookmark</key>

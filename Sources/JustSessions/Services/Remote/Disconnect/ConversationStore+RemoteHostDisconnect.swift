@@ -102,10 +102,13 @@ extension ConversationStore {
     private func forgetRunningMarks(on host: String) {
         setTmuxSessionNames([], on: .ssh(host))
         remoteDetachedSince = remoteDetachedSince.filter { $0.key.host != host }
+        var clearedDetachedActivity = false
         for conversationID in detachedCLIActivities.keys
         where conversationIndex.conversation(withID: conversationID)?.host == .ssh(host) {
             detachedCLIActivities[conversationID] = nil
+            clearedDetachedActivity = true
         }
+        if clearedDetachedActivity { windowRegistry.updateIdleSleepAssertion() }
     }
 
     /// The host's Connect… login, when it has one, closes once each window's queued tmux commands have run, so End

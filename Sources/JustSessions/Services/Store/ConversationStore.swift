@@ -936,6 +936,14 @@ final class ConversationStore {
 
     // MARK: - Tabs
 
+    /// Whether this window owns a running CLI tab or tracks a background tmux session currently in `.working`.
+    var hasWorkingSession: Bool {
+        if terminalSessionsStorage.contains(where: { !$0.isPlainTerminal && $0.isRunning && $0.cliActivity == .working }) {
+            return true
+        }
+        return detachedCLIActivities.values.contains(.working)
+    }
+
     /// Tells views that look at tabs through the store that a tab's own state changed; the store does not see it.
     func noteTabStateChanged() {
         tabStateRevision &+= 1
@@ -959,6 +967,7 @@ final class ConversationStore {
                         self?.forgetAttentionForEndedCLI(tab.attentionSource)
                     }
                     self?.noteCLIEnded(in: tab)
+                    self?.windowRegistry.updateIdleSleepAssertion()
                 },
             ]
         }

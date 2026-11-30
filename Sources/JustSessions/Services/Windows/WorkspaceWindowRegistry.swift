@@ -6,12 +6,17 @@ import AppKit
 @MainActor
 final class WorkspaceWindowRegistry {
     /// The app's windows. A store made on its own, as in tests, gets a registry of its own and sees no other window.
-    static let shared = WorkspaceWindowRegistry(dockBadge: .shared)
+    static let shared = WorkspaceWindowRegistry(dockBadge: .shared, idleSleepAssertion: .shared)
 
     let dockBadge: DockBadge
+    let idleSleepAssertion: IdleSleepAssertionController
 
-    init(dockBadge: DockBadge = DockBadge()) {
+    init(
+        dockBadge: DockBadge = DockBadge(),
+        idleSleepAssertion: IdleSleepAssertionController = IdleSleepAssertionController()
+    ) {
         self.dockBadge = dockBadge
+        self.idleSleepAssertion = idleSleepAssertion
     }
 
     let hostSessionWork = HostSessionWorkCoordinator()
@@ -72,6 +77,7 @@ final class WorkspaceWindowRegistry {
     /// The store's window closed, with all its tabs.
     func remove(_ store: ConversationStore) {
         workspaces.removeAll { $0.store == nil || $0.store === store }
+        updateIdleSleepAssertion()
     }
 
     /// The window the store's views show in, once SwiftUI has put them in one. A new window goes to the oldest
@@ -140,5 +146,11 @@ final class WorkspaceWindowRegistry {
         for otherStore in stores where otherStore !== store {
             otherStore.noteTabStateChanged()
         }
+        updateIdleSleepAssertion()
+    }
+
+    /// Keeps the macOS idle-sleep assertion aligned with whether any open window tracks an actively working session.
+    func updateIdleSleepAssertion() {
+        idleSleepAssertion.setHasWorkingSession(stores.contains(where: \.hasWorkingSession))
     }
 }

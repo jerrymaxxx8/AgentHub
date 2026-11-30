@@ -113,7 +113,10 @@ extension ConversationStore {
             let id = detachedSession.conversation.id
             detachedActivities[id] = activity ?? detachedCLIActivities[id]
         }
-        if detachedCLIActivities != detachedActivities { detachedCLIActivities = detachedActivities }
+        if detachedCLIActivities != detachedActivities {
+            detachedCLIActivities = detachedActivities
+            windowRegistry.updateIdleSleepAssertion()
+        }
         followAttention(after: observations)
         // Project rows sum up their tabs through the store, which does not see a tab's own changes. Other windows'
         // rows show these tabs' CLIs too.

@@ -28,6 +28,7 @@ final class JustSessionsAppDelegate: NSObject, NSApplicationDelegate {
         RemoteTabReconnector.shared.start()
         SSHPortForwards.shared.start()
         DockBadge.shared.start()
+        IdleSleepAssertionController.shared.start()
         DispatchQueue.global(qos: .utility).async {
             SSHLoginConnections.closeLoginsOfEndedApps()
             SSHPortForwardConnection.closeConnectionsOfEndedApps()
@@ -41,6 +42,7 @@ final class JustSessionsAppDelegate: NSObject, NSApplicationDelegate {
 
     /// Port forwards and logins made with Connect… end with the app; nothing it typed for them is kept.
     func applicationWillTerminate(_ notification: Notification) {
+        IdleSleepAssertionController.shared.release()
         SSHPortForwards.shared.endAll()
         SSHLoginConnections.shared.disconnectAll()
     }

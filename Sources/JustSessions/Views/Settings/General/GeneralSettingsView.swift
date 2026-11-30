@@ -42,6 +42,10 @@ struct GeneralSettingsView: View {
 
             ThemeDivider()
 
+            IdleSleepSettingsSection()
+
+            ThemeDivider()
+
             TabSettingsSection(
                 hosts: hosts,
                 tabCloseChoiceSettingsStore: tabCloseChoiceSettingsStore,
