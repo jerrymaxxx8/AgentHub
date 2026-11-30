@@ -13,16 +13,16 @@ extension AppThemeColors {
         })
     }
 
-    /// Every background the app sets text on: the four surfaces, a row or table header under a faint fill, and the
+    /// Every background the app sets text on: the five surfaces, a row or table header under a faint fill, and the
     /// selected sidebar rows. The content surface comes first, so it decides whether text is darkened or lightened.
     static func textSurfaces(
-        sidebarSurface: UInt32, contentSurface: UInt32, raisedSurface: UInt32, userMessageSurface: UInt32,
+        sidebarSurface: UInt32, tabBarSurface: UInt32, contentSurface: UInt32, raisedSurface: UInt32, userMessageSurface: UInt32,
         line: UInt32, selectedRowSurfaces: [ConversationProvider?: UInt32]
     ) -> [UInt32] {
         let faintlyFilledSurfaces = [ThemeFillOpacity.hover, ThemeFillOpacity.track].flatMap { opacity in
-            [sidebarSurface, contentSurface].map { ThemeColorContrast.blend($0, with: line, fraction: opacity) }
+            [sidebarSurface, tabBarSurface, contentSurface].map { ThemeColorContrast.blend($0, with: line, fraction: opacity) }
         }
-        return [contentSurface, sidebarSurface, raisedSurface, userMessageSurface]
+        return [contentSurface, sidebarSurface, tabBarSurface, raisedSurface, userMessageSurface]
             + faintlyFilledSurfaces
             + selectedRowProviders.compactMap { selectedRowSurfaces[$0] }
     }

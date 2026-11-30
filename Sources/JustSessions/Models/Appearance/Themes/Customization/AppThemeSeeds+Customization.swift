@@ -9,17 +9,19 @@ extension AppThemeSeeds {
             switch color {
             case .contentSurface: seeds.contentSurface = value
             case .sidebarSurface: seeds.sidebarSurface = value
+            case .tabBarSurface: seeds.tabBarSurface = value
             case .raisedSurface: seeds.raisedSurface = value
             case .userMessageSurface: seeds.userMessageSurface = value
             case .ink: break
             }
         }
         if let ink = changedColors[.ink] {
-            // A picked ink is drawn readable on the surfaces. Hairlines, hover fills, and the selected row take that
-            // color, not the pick, so they stay as visible as a built-in theme's when the pick is pale.
+            // A picked ink is drawn readable on the surfaces. Hairlines, hover fills, selected row, and terminal
+            // body text take that color so softening text applies across both the app chrome and terminals.
             let readableInk = ThemeColorContrast.readableText(ink, on: seeds.surfaces)
             seeds.ink = readableInk
             seeds.line = readableInk
+            seeds.terminal = seeds.terminal.withForeground(readableInk)
         }
         if changedColors[.contentSurface] != nil {
             seeds.terminal = seeds.terminal.withSelection(standingOutFrom: seeds.contentSurface)
@@ -35,8 +37,8 @@ extension AppThemeSeeds {
         guard surfaces.allSatisfy({ ThemeColorContrast.isDark($0) == isDark }) else { return false }
         let strongestInk: UInt32 = isDark ? 0xFFFFFF : 0x000000
         let textSurfaces = AppThemeColors.textSurfaces(
-            sidebarSurface: sidebarSurface, contentSurface: contentSurface, raisedSurface: raisedSurface,
-            userMessageSurface: userMessageSurface, line: strongestInk,
+            sidebarSurface: sidebarSurface, tabBarSurface: tabBarSurface, contentSurface: contentSurface,
+            raisedSurface: raisedSurface, userMessageSurface: userMessageSurface, line: strongestInk,
             selectedRowSurfaces: AppThemeColors.selectedRowSurfaces(sidebarSurface: sidebarSurface, ink: strongestInk, isDark: isDark)
         )
         return textSurfaces.allSatisfy { ThemeColorContrast.ratio(strongestInk, $0) >= ThemeColorContrast.minimumTextRatio }
@@ -44,7 +46,7 @@ extension AppThemeSeeds {
 
     /// The content surface first, which decides whether text is darkened or lightened.
     private var surfaces: [UInt32] {
-        [contentSurface, sidebarSurface, raisedSurface, userMessageSurface]
+        [contentSurface, sidebarSurface, tabBarSurface, raisedSurface, userMessageSurface]
     }
 }
 

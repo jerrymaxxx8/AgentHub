@@ -7,8 +7,10 @@ import SwiftUI
 enum ThemePalette {
     // MARK: Surfaces
 
-    /// Behind the sidebar, reaching up behind the title bar, and behind the tab bar.
+    /// Behind the sidebar, reaching up behind the title bar.
     static let sidebarSurface = ThemeColor(role: .sidebarSurface)
+    /// Behind the workspace tab bar.
+    static let tabBarSurface = ThemeColor(role: .tabBarSurface)
     /// Behind the preview and terminals.
     static let contentSurface = ThemeColor(role: .contentSurface)
     /// Raised controls on a surface: the search field and the selected segment.

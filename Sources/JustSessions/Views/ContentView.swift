@@ -42,6 +42,7 @@ struct ContentView: View {
             },
             onRequestDeletion: { deletionRequest = $0 }
         )
+        .foregroundStyle(ThemePalette.ink)
         .onAppear {
             if !hasStartedScan {
                 hasStartedScan = true

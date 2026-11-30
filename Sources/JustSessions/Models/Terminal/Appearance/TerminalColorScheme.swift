@@ -13,4 +13,13 @@ struct TerminalColorScheme: Codable, Equatable, Sendable {
     var readableSelectionForeground: UInt32 {
         ThemeColorContrast.readableText(selectionForeground, on: [selectionBackground])
     }
+
+    func withForeground(_ foreground: UInt32) -> TerminalColorScheme {
+        TerminalColorScheme(
+            foreground: foreground,
+            selectionBackground: selectionBackground,
+            selectionForeground: selectionForeground,
+            ansiHexColors: ansiHexColors
+        )
+    }
 }

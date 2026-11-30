@@ -4,9 +4,10 @@
 enum CustomizableThemeColor: String, CaseIterable, Identifiable, Sendable {
     case contentSurface
     case sidebarSurface
+    case tabBarSurface
     case raisedSurface
     case userMessageSurface
-    /// The theme's ink: text, and where other apps put the system accent.
+    /// The theme's ink: text, terminal body text, and where other apps put the system accent.
     case ink
 
     var id: String { rawValue }
@@ -18,6 +19,7 @@ enum CustomizableThemeColor: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .contentSurface: seeds.contentSurface
         case .sidebarSurface: seeds.sidebarSurface
+        case .tabBarSurface: seeds.tabBarSurface
         case .raisedSurface: seeds.raisedSurface
         case .userMessageSurface: seeds.userMessageSurface
         case .ink: seeds.ink

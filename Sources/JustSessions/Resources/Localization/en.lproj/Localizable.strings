@@ -1536,6 +1536,8 @@
 	<string>Smaller reading text</string>
 	<key>Smaller text</key>
 	<string>Smaller text</string>
+	<key>Soft Slate</key>
+	<string>Soft Slate</string>
 	<key>Some colors are missing, such as the text or background color.</key>
 	<string>Some colors are missing, such as the text or background color.</string>
 	<key>Split View Resize Handle (draggable)</key>
@@ -1624,6 +1626,8 @@
 	<string>System Monospaced can't show the included Nerd Font icons. To see them, as in shell prompts, choose another font, such as Menlo.</string>
 	<key>Tab %lld</key>
 	<string>Tab %lld</string>
+	<key>Tab bar</key>
+	<string>Tab bar</string>
 	<key>Tabs</key>
 	<string>Tabs</string>
 	<key>Tabs and split view</key>

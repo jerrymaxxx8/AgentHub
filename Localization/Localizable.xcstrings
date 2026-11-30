@@ -8425,6 +8425,16 @@
         }
       }
     },
+    "Soft Slate": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "护眼柔灰"
+          }
+        }
+      }
+    },
     "Some colors are missing, such as the text or background color.": {
       "localizations": {
         "zh-Hans": {
@@ -8893,6 +8903,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "标签 %lld"
+          }
+        }
+      }
+    },
+    "Tab bar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签栏"
           }
         }
       }

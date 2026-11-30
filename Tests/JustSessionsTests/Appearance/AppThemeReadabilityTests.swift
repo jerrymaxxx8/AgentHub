@@ -63,6 +63,7 @@ struct AppThemeReadabilityTests {
         )
 
         #expect(colors.textSurfaces.contains(colors.sidebarSurface))
+        #expect(colors.textSurfaces.contains(colors.tabBarSurface))
         #expect(colors.textSurfaces.contains(colors.userMessageSurface))
         #expect(colors.textSurfaces.contains(hoveredRow))
         #expect(colors.textSurfaces.contains(selectedClaudeRow))
@@ -85,8 +86,8 @@ struct AppThemeReadabilityTests {
             for isDark in [false, true] {
                 let colors = theme.colors(isDark: isDark)
                 #expect(colors.tabGroupHexColors.count == 8)
-                // The tab bar's labels sit on the sidebar surface, and the open tabs list names groups in the sidebar.
-                for surface in [colors.contentSurface, colors.sidebarSurface] {
+                // The tab bar's labels sit on the tab bar surface, and the open tabs list names groups in the sidebar.
+                for surface in [colors.contentSurface, colors.sidebarSurface, colors.tabBarSurface] {
                     for foreground in colors.tabGroupHexColors {
                         for fillOpacity in [0.0, 0.15, 0.24] {
                             let background = [16, 8, 0].reduce(UInt32(0)) { result, shift in

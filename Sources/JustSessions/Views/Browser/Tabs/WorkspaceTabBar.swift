@@ -130,7 +130,7 @@ struct WorkspaceTabBar: View {
         .padding(.leading, leadingClearance)
         .background {
             ZStack(alignment: .bottom) {
-                Rectangle().fill(ThemePalette.sidebarSurface)
+                Rectangle().fill(ThemePalette.tabBarSurface)
                 ThemeDivider()
             }
         }

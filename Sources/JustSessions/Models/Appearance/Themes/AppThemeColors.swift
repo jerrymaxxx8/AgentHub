@@ -1,8 +1,10 @@
 /// One theme's colors in light or in dark, as 0xRRGGBB values. Saturated color stays out of the theme: each CLI keeps
 /// its brand hue, and running and attention states keep their green and amber.
 struct AppThemeColors: Equatable, Sendable {
-    /// Behind the sidebar and the tab bar, setting them apart from the reading surface.
+    /// Behind the sidebar, setting it apart from the reading surface.
     let sidebarSurface: UInt32
+    /// Behind the workspace tab bar; matches `sidebarSurface` unless customized or given its own tone.
+    let tabBarSurface: UInt32
     /// Behind the preview and terminals.
     let contentSurface: UInt32
     /// Raised controls on a surface: the search field and the selected segment.
@@ -37,11 +39,12 @@ struct AppThemeColors: Equatable, Sendable {
     let seeds: AppThemeSeeds
 
     init(
-        sidebarSurface: UInt32, contentSurface: UInt32, raisedSurface: UInt32, userMessageSurface: UInt32,
+        sidebarSurface: UInt32, tabBarSurface: UInt32? = nil, contentSurface: UInt32, raisedSurface: UInt32, userMessageSurface: UInt32,
         ink: UInt32, inkForeground: UInt32, line: UInt32, terminal: TerminalColorScheme
     ) {
         self.init(seeds: AppThemeSeeds(
-            sidebarSurface: sidebarSurface, contentSurface: contentSurface, raisedSurface: raisedSurface,
+            sidebarSurface: sidebarSurface, tabBarSurface: tabBarSurface ?? sidebarSurface,
+            contentSurface: contentSurface, raisedSurface: raisedSurface,
             userMessageSurface: userMessageSurface, ink: ink, inkForeground: inkForeground, line: line, terminal: terminal
         ))
     }
@@ -49,6 +52,7 @@ struct AppThemeColors: Equatable, Sendable {
     init(seeds: AppThemeSeeds) {
         self.seeds = seeds
         sidebarSurface = seeds.sidebarSurface
+        tabBarSurface = seeds.tabBarSurface
         contentSurface = seeds.contentSurface
         raisedSurface = seeds.raisedSurface
         userMessageSurface = seeds.userMessageSurface
@@ -58,8 +62,9 @@ struct AppThemeColors: Equatable, Sendable {
         let isDark = ThemeColorContrast.isDark(contentSurface)
         let selectedRowSurfaces = Self.selectedRowSurfaces(sidebarSurface: sidebarSurface, ink: seeds.ink, isDark: isDark)
         let textSurfaces = Self.textSurfaces(
-            sidebarSurface: sidebarSurface, contentSurface: contentSurface, raisedSurface: raisedSurface,
-            userMessageSurface: userMessageSurface, line: line, selectedRowSurfaces: selectedRowSurfaces
+            sidebarSurface: sidebarSurface, tabBarSurface: tabBarSurface, contentSurface: contentSurface,
+            raisedSurface: raisedSurface, userMessageSurface: userMessageSurface,
+            line: line, selectedRowSurfaces: selectedRowSurfaces
         )
         func readable(_ text: UInt32) -> UInt32 {
             ThemeColorContrast.readableText(text, on: textSurfaces)
@@ -89,7 +94,7 @@ struct AppThemeColors: Equatable, Sendable {
             (provider, readable(provider.tintHexColor.value(isDark: isDark)))
         })
         tabGroupHexColors = Self.tabGroupColors(
-            ansiColors: seeds.terminal.ansiHexColors, labelSurfaces: [contentSurface, sidebarSurface]
+            ansiColors: seeds.terminal.ansiHexColors, labelSurfaces: [contentSurface, sidebarSurface, tabBarSurface]
         )
     }
 }

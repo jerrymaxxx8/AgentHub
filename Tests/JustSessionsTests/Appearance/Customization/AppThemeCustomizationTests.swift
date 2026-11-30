@@ -215,6 +215,19 @@ struct AppThemeCustomizationTests {
         #expect(terminalView.nativeBackgroundColor == NSColor(hexValue: AppThemeColors.justSessionsDark.contentSurface))
     }
 
+    @Test func customizingTabBarAndInkUpdatesTabBarIndependentlyAndSyncsTerminalText() {
+        let base = AppThemeColors.justSessionsDark
+        let customTabBar: UInt32 = 0x16181D
+        let softerInk: UInt32 = 0xB8B6AE
+        let customized = base.applying([.tabBarSurface: customTabBar, .ink: softerInk])
+
+        #expect(customized.tabBarSurface == customTabBar)
+        #expect(customized.sidebarSurface == base.sidebarSurface)
+        #expect(customized.ink == softerInk)
+        #expect(customized.terminal.foreground == softerInk)
+        #expect(keepsTextReadable(customized))
+    }
+
     /// Every text color reads at 4.5 on every surface it sits on, and on the ink.
     private nonisolated func keepsTextReadable(_ colors: AppThemeColors) -> Bool {
         let textColors = [colors.ink, colors.secondaryText, colors.tertiaryText, colors.warningText, colors.errorText]

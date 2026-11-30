@@ -41,7 +41,7 @@ struct TerminalTabSketch: View {
         .padding(.top, 4)
         .background {
             ZStack(alignment: .bottom) {
-                Rectangle().fill(ThemePalette.sidebarSurface)
+                Rectangle().fill(ThemePalette.tabBarSurface)
                 Rectangle().fill(ThemePalette.hairline).frame(height: 0.5)
             }
         }

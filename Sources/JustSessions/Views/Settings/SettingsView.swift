@@ -69,6 +69,7 @@ struct SettingsView: View {
             // A fresh scroll position for each page.
             .id(selectedTab)
         }
+        .foregroundStyle(ThemePalette.ink)
         .background(ThemePalette.contentSurface)
     }
 }

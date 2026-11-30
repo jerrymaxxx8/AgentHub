@@ -16,7 +16,7 @@ struct TerminalColorSchemePicker: View {
                     Text("Match app theme").tag(TerminalColorChoice.matchAppTheme)
                     Divider()
                     ForEach(TerminalColorPreset.allCases) { preset in
-                        Text(verbatim: preset.displayName).tag(TerminalColorChoice.preset(preset))
+                        Text(LocalizedStringKey(preset.displayName)).tag(TerminalColorChoice.preset(preset))
                     }
                     if let importedColors = appearanceStore.preferences.importedColors {
                         Divider()

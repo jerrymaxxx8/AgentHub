@@ -44,7 +44,7 @@ struct TerminalTabGroupLabel: View {
             .foregroundStyle(color)
             .padding(.horizontal, 8)
             .frame(height: WorkspaceTabMetrics.height - 8)
-            .background(labelShape.fill(OpaqueWash(surface: ThemePalette.sidebarSurface, wash: color, opacity: isHovered ? 0.24 : 0.15)))
+            .background(labelShape.fill(OpaqueWash(surface: ThemePalette.tabBarSurface, wash: color, opacity: isHovered ? 0.24 : 0.15)))
             // The click target runs the full height of the tabs beside it, not just the pill.
             .padding(.vertical, 4)
             .contentShape(Rectangle())

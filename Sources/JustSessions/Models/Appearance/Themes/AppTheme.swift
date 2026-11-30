@@ -4,6 +4,7 @@ import Foundation
 /// Appearance setting picks between them.
 enum AppTheme: String, CaseIterable, Identifiable, Sendable {
     case justSessions
+    case softSlate
     case gitHub
     case atomOne
     case tokyoNight
@@ -17,6 +18,7 @@ enum AppTheme: String, CaseIterable, Identifiable, Sendable {
     var displayName: String {
         switch self {
         case .justSessions: "JustSessions"
+        case .softSlate: "Soft Slate"
         case .gitHub: "GitHub"
         case .atomOne: "Atom One"
         case .tokyoNight: "Tokyo Night"
@@ -28,6 +30,7 @@ enum AppTheme: String, CaseIterable, Identifiable, Sendable {
     func colors(isDark: Bool) -> AppThemeColors {
         switch self {
         case .justSessions: isDark ? .justSessionsDark : .justSessionsLight
+        case .softSlate: isDark ? .softSlateDark : .softSlateLight
         case .gitHub: isDark ? .gitHubDark : .gitHubLight
         case .atomOne: isDark ? .atomOneDark : .atomOneLight
         case .tokyoNight: isDark ? .tokyoNightNight : .tokyoNightDay

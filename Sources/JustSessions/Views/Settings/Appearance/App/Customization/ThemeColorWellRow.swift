@@ -62,6 +62,7 @@ extension CustomizableThemeColor {
         switch self {
         case .contentSurface: "Background"
         case .sidebarSurface: "Sidebar"
+        case .tabBarSurface: "Tab bar"
         case .raisedSurface: "Fields and buttons"
         case .userMessageSurface: "Your messages"
         case .ink: "Text and accents"

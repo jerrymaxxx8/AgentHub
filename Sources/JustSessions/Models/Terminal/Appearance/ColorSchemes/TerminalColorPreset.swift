@@ -2,6 +2,7 @@
 /// for terminals.
 enum TerminalColorPreset: String, CaseIterable, Identifiable, Sendable {
     case justSessions
+    case softSlate
     case gitHub
     case atomOne
     case tokyoNight
@@ -15,6 +16,7 @@ enum TerminalColorPreset: String, CaseIterable, Identifiable, Sendable {
     var displayName: String {
         switch self {
         case .justSessions: AppTheme.justSessions.displayName
+        case .softSlate: AppTheme.softSlate.displayName
         case .gitHub: AppTheme.gitHub.displayName
         case .atomOne: AppTheme.atomOne.displayName
         case .tokyoNight: AppTheme.tokyoNight.displayName
@@ -28,6 +30,7 @@ enum TerminalColorPreset: String, CaseIterable, Identifiable, Sendable {
     var variants: TerminalPaletteVariants {
         switch self {
         case .justSessions: TerminalPaletteVariants(appTheme: ResolvedAppTheme(.justSessions))
+        case .softSlate: TerminalPaletteVariants(appTheme: ResolvedAppTheme(.softSlate))
         case .gitHub: TerminalPaletteVariants(appTheme: ResolvedAppTheme(.gitHub))
         case .atomOne: TerminalPaletteVariants(appTheme: ResolvedAppTheme(.atomOne))
         case .tokyoNight: TerminalPaletteVariants(appTheme: ResolvedAppTheme(.tokyoNight))

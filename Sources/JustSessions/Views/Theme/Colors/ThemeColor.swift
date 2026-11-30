@@ -6,6 +6,7 @@ import SwiftUI
 struct ThemeColor: ShapeStyle {
     enum Role: Sendable {
         case sidebarSurface
+        case tabBarSurface
         case contentSurface
         case raisedSurface
         case userMessageSurface
@@ -55,6 +56,7 @@ struct ThemeColor: ShapeStyle {
     private func hexValue(in colors: AppThemeColors) -> UInt32 {
         switch role {
         case .sidebarSurface: colors.sidebarSurface
+        case .tabBarSurface: colors.tabBarSurface
         case .contentSurface: colors.contentSurface
         case .raisedSurface: colors.raisedSurface
         case .userMessageSurface: colors.userMessageSurface
