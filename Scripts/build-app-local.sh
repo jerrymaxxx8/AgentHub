@@ -77,9 +77,10 @@ cp -f "$project_directory/Branding/ThirdParty/Octicons/LICENSE" "$app_directory/
 cp -f "$project_directory/Sources/CZstd/LICENSE" "$app_directory/Contents/Resources/zstd-LICENSE.txt"
 # The font itself ships in the resource bundle above; keep its license with the other third-party licenses.
 cp -f "$project_directory/Sources/JustSessions/Resources/Fonts/SymbolsNerdFontMono-LICENSE.txt" "$app_directory/Contents/Resources/SymbolsNerdFontMono-LICENSE.txt"
-# Assets.car carries the light, dark and tinted icons for macOS 26; older macOS falls back to AppIcon.icns.
-cp -f "$project_directory/Branding/Assets.car" "$app_directory/Contents/Resources/Assets.car"
-cp -f "$project_directory/Branding/AppIcon.icns" "$app_directory/Contents/Resources/AppIcon.icns"
+# AgentHub custom icon: ship AppIcon.icns without upstream Assets.car so macOS 26+ renders the custom icon,
+# plus AppMark.png for the sidebar header and empty preview state.
+cp -f "$project_directory/Branding/AgentHub/AppIcon.icns" "$app_directory/Contents/Resources/AppIcon.icns"
+cp -f "$project_directory/Branding/AgentHub/AppMark.png" "$app_directory/Contents/Resources/AppMark.png"
 tmux_runtime_directory="$official_resources/Tmux"
 ditto "$tmux_runtime_directory" "$app_directory/Contents/Resources/Tmux"
 sparkle_framework="$project_directory/.build/artifacts/Sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
@@ -118,11 +119,13 @@ plutil -replace CFBundleShortVersionString -string "$app_version" "$app_director
 plutil -replace SUEnableAutomaticChecks -bool "$checks_for_updates_automatically" "$app_directory/Contents/Info.plist"
 source_revision="$(git rev-parse HEAD)"
 plutil -insert JustSessionsSourceRevision -string "$source_revision" "$app_directory/Contents/Info.plist"
-# Agent platform: installed beside JustSessions under its own name and identifier, never updated to JustSessions.
+# AgentHub: installed beside JustSessions under its own name and identifier, never updated to JustSessions.
+# Keeps bundle identifier `local.agent-platform` so existing preferences, caches, and tmux sessions carry over.
 info_plist="$app_directory/Contents/Info.plist"
-plutil -replace CFBundleName -string "Agent platform" "$info_plist"
-plutil -replace CFBundleDisplayName -string "Agent platform" "$info_plist"
+plutil -replace CFBundleName -string "AgentHub" "$info_plist"
+plutil -replace CFBundleDisplayName -string "AgentHub" "$info_plist"
 plutil -replace CFBundleIdentifier -string "local.agent-platform" "$info_plist"
+plutil -remove CFBundleIconName "$info_plist"
 plutil -replace SUFeedURL -string "https://updates.invalid/appcast.xml" "$info_plist"
 plutil -replace SUEnableAutomaticChecks -bool false "$info_plist"
 # Local build without Xcode: reuse the official v1.3.4 build's compiled Metal shader and Ghostty translations.

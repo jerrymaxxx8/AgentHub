@@ -54,7 +54,7 @@ struct SessionPreviewPane: View {
                         Text("No session selected")
                     } icon: {
                         JustSessionsMark()
-                            .frame(width: InterfaceScale.points(56), height: InterfaceScale.points(48))
+                            .frame(width: InterfaceScale.points(52), height: InterfaceScale.points(52))
                     }
                 } description: {
                     Text("Choose a session in the sidebar to read its conversation.")

@@ -42,7 +42,7 @@ struct SidebarHeader: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     appMark
-                    Text(verbatim: "Agent platform")
+                    Text(verbatim: "AgentHub")
                         .font(ThemeFont.heading)
                         .lineLimit(1)
                 }
@@ -63,7 +63,7 @@ struct SidebarHeader: View {
 
     private var appMark: some View {
         JustSessionsMark()
-            .frame(width: InterfaceScale.points(21), height: InterfaceScale.points(18))
+            .frame(width: InterfaceScale.points(20), height: InterfaceScale.points(20))
     }
 
     private var searchButton: some View {
