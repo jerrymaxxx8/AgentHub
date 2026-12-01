@@ -47,6 +47,10 @@ final class JustSessionsAppDelegate: NSObject, NSApplicationDelegate {
         SSHLoginConnections.shared.disconnectAll()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        WorkspaceWindowRegistry.shared.reopenWorkspaceIfNeeded(hasVisibleWindows: flag)
+    }
+
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         WorkspaceDockMenu.shared.makeMenu()
     }

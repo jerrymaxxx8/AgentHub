@@ -141,6 +141,21 @@ final class WorkspaceWindowRegistry {
         window.makeKeyAndOrderFront(nil)
     }
 
+    /// Handles a Dock click when macOS asks the app to reopen: restores a minimized workspace window rather than
+    /// creating a duplicate, or opens a fresh workspace window after every workspace window has closed.
+    @discardableResult
+    func reopenWorkspaceIfNeeded(hasVisibleWindows: Bool) -> Bool {
+        guard !hasVisibleWindows else { return true }
+        workspaces.removeAll { $0.store == nil }
+        if let minimized = workspaces.first(where: { $0.window?.isMiniaturized == true }), let store = minimized.store {
+            bringForward(store)
+            return false
+        }
+        guard workspaces.isEmpty, let openWorkspaceWindow else { return true }
+        openWorkspaceWindow()
+        return false
+    }
+
     /// The other windows show which sessions this one's tabs run, and what their CLIs do, so they look again.
     func tabsChanged(in store: ConversationStore) {
         for otherStore in stores where otherStore !== store {
