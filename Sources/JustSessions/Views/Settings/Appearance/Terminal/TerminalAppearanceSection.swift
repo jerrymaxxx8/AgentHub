@@ -73,6 +73,38 @@ struct TerminalAppearanceSection: View {
                     .frame(width: 42, alignment: .trailing)
             }
         }
+        GridRow {
+            Text("Width")
+            HStack(spacing: 8) {
+                Slider(value: Binding(
+                    get: {
+                        appearanceStore.preferences.maximumWidth
+                            ?? TerminalAppearancePreferences.fullWidthSliderValue
+                    },
+                    set: { newValue in
+                        let isFull = newValue >= TerminalAppearancePreferences.fullWidthSliderValue
+                        appearanceStore.setMaximumWidth(isFull ? nil : newValue)
+                    }
+                ),
+                in: TerminalAppearancePreferences.maximumWidthRange.lowerBound...TerminalAppearancePreferences.fullWidthSliderValue,
+                step: TerminalAppearancePreferences.maximumWidthStep)
+                .accessibilityLabel("Terminal width")
+                Group {
+                    if let width = appearanceStore.preferences.maximumWidth {
+                        Text("\(Int(width)) pt")
+                            .monospacedDigit()
+                    } else {
+                        Text("Full")
+                    }
+                }
+                .frame(width: 50, alignment: .trailing)
+                HelpPopoverButton(
+                    title: "Terminal width",
+                    explanation: "Limits how wide terminal text grows and centers it with symmetric margins. Narrow windows and split views automatically fill their available space. Drag all the way right for full width."
+                )
+                .accessibilityIdentifier("settings.help.terminalWidth")
+            }
+        }
         GridRow(alignment: .top) {
             Text("Preview")
             TerminalAppearancePreview(engine: engineStore.engine, appearanceStore: appearanceStore, themeStore: themeStore)

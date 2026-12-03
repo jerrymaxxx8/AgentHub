@@ -5282,6 +5282,16 @@
         }
       }
     },
+    "Limits how wide terminal text grows and centers it with symmetric margins. Narrow windows and split views automatically fill their available space. Drag all the way right for full width.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限制终端正文的最大宽度并居中显示，在宽屏上保留对称呼吸留白；窗口较窄或分屏时会自动铺满可用空间。拖到最右侧可恢复铺满。"
+          }
+        }
+      }
+    },
     "List the sessions on another machine you reach with ssh": {
       "localizations": {
         "zh-Hans": {
@@ -9027,6 +9037,16 @@
         }
       }
     },
+    "Terminal width": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终端宽度"
+          }
+        }
+      }
+    },
     "Text and accents": {
       "localizations": {
         "zh-Hans": {
@@ -9873,6 +9893,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "按住 ⌘ 点击文件时"
+          }
+        }
+      }
+    },
+    "Width": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽度"
           }
         }
       }

@@ -970,6 +970,8 @@
 	<string>浅色</string>
 	<key>Light or dark</key>
 	<string>浅色或深色</string>
+	<key>Limits how wide terminal text grows and centers it with symmetric margins. Narrow windows and split views automatically fill their available space. Drag all the way right for full width.</key>
+	<string>限制终端正文的最大宽度并居中显示，在宽屏上保留对称呼吸留白；窗口较窄或分屏时会自动铺满可用空间。拖到最右侧可恢复铺满。</string>
 	<key>List the sessions on another machine you reach with ssh</key>
 	<string>列出可通过 SSH 连接的另一台机器上的会话</string>
 	<key>Listening on %@</key>
@@ -1704,6 +1706,8 @@
 	<string>终端配色</string>
 	<key>Terminal engine</key>
 	<string>终端引擎</string>
+	<key>Terminal width</key>
+	<string>终端宽度</string>
 	<key>Text and accents</key>
 	<string>文字和强调色</string>
 	<key>Text can't stay readable on that color. Choose a darker one.</key>
@@ -1868,6 +1872,8 @@
 	<string>关闭这个标签页时选择 **保持运行**：CLI 会继续运行，退出 App 后也不会停。单击它的会话即可回来。</string>
 	<key>When you ⌘-click a file</key>
 	<string>按住 ⌘ 点击文件时</string>
+	<key>Width</key>
+	<string>宽度</string>
 	<key>Without a check command, sign in every</key>
 	<string>没有检查命令时，验证身份的频率</string>
 	<key>Works with SSH keys, or with a password or code.</key>

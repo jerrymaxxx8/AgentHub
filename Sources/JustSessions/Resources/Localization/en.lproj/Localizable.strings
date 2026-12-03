@@ -930,6 +930,8 @@
 	<string>Light</string>
 	<key>Light or dark</key>
 	<string>Light or dark</string>
+	<key>Limits how wide terminal text grows and centers it with symmetric margins. Narrow windows and split views automatically fill their available space. Drag all the way right for full width.</key>
+	<string>Limits how wide terminal text grows and centers it with symmetric margins. Narrow windows and split views automatically fill their available space. Drag all the way right for full width.</string>
 	<key>List the sessions on another machine you reach with ssh</key>
 	<string>List the sessions on another machine you reach with ssh</string>
 	<key>Listening on %@</key>
@@ -1650,6 +1652,8 @@
 	<string>Terminal colors</string>
 	<key>Terminal engine</key>
 	<string>Terminal engine</string>
+	<key>Terminal width</key>
+	<string>Terminal width</string>
 	<key>Text and accents</key>
 	<string>Text and accents</string>
 	<key>Text can't stay readable on that color. Choose a darker one.</key>
@@ -1808,6 +1812,8 @@
 	<string>When you close this tab, choose **Keep running**: the CLI carries on, even after you quit. Click its session to return.</string>
 	<key>When you ⌘-click a file</key>
 	<string>When you ⌘-click a file</string>
+	<key>Width</key>
+	<string>Width</string>
 	<key>Without a check command, sign in every</key>
 	<string>Without a check command, sign in every</string>
 	<key>Works with SSH keys, or with a password or code.</key>

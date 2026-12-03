@@ -4,6 +4,10 @@ struct TerminalAppearancePreferences: Codable, Equatable {
     static let userDefaultsKey = "terminalAppearance"
     static let fontSizeRange = 10.0...24.0
     static let defaultFontSize = 13.0
+    static let maximumWidthRange = 720.0...1440.0
+    static let maximumWidthStep = 40.0
+    /// Sentinel value at the right end of the Width slider representing uncapped full width (`maximumWidth == nil`).
+    static let fullWidthSliderValue = maximumWidthRange.upperBound + maximumWidthStep
 
     var colorChoice: TerminalColorChoice = .matchAppTheme
     /// Kept after choosing another scheme, so the imported colors stay one click away.
@@ -11,6 +15,9 @@ struct TerminalAppearancePreferences: Codable, Equatable {
     var mode: TerminalAppearanceMode = .matchApp
     var fontFamily: TerminalFontFamily = .system
     var fontSize: Double = defaultFontSize
+    /// Optional cap in points on how wide a terminal's text area may grow before centering with symmetric margins;
+    /// `nil` fills the available width.
+    var maximumWidth: Double? = nil
     /// How strongly the 16 ANSI colors show, as a percentage of the scheme's own; see `TerminalColorIntensity`.
     var colorIntensityPercent = TerminalColorIntensity.defaultPercent
 
@@ -20,6 +27,11 @@ struct TerminalAppearancePreferences: Codable, Equatable {
         preferences.fontSize = fontSize.isFinite
             ? min(max(fontSize, Self.fontSizeRange.lowerBound), Self.fontSizeRange.upperBound)
             : Self.defaultFontSize
+        if let width = maximumWidth {
+            preferences.maximumWidth = width.isFinite
+                ? min(max(width, Self.maximumWidthRange.lowerBound), Self.maximumWidthRange.upperBound).rounded()
+                : nil
+        }
         let intensityRange = TerminalColorIntensity.percentRange
         preferences.colorIntensityPercent = min(max(colorIntensityPercent, intensityRange.lowerBound), intensityRange.upperBound)
         return preferences
@@ -59,6 +71,9 @@ extension TerminalAppearancePreferences {
         if let mode = try? container.decode(TerminalAppearanceMode.self, forKey: .mode) { self.mode = mode }
         if let fontFamily = try? container.decode(TerminalFontFamily.self, forKey: .fontFamily) { self.fontFamily = fontFamily }
         if let fontSize = try? container.decode(Double.self, forKey: .fontSize) { self.fontSize = fontSize }
+        if let maximumWidth = try? container.decodeIfPresent(Double.self, forKey: .maximumWidth) {
+            self.maximumWidth = maximumWidth
+        }
         if let colorIntensityPercent = try? container.decode(Int.self, forKey: .colorIntensityPercent) {
             self.colorIntensityPercent = colorIntensityPercent
         }

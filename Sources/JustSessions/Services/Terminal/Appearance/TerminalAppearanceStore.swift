@@ -55,6 +55,12 @@ final class TerminalAppearanceStore: ObservableObject {
         update(updated)
     }
 
+    func setMaximumWidth(_ maximumWidth: Double?) {
+        var updated = preferences
+        updated.maximumWidth = maximumWidth
+        update(updated, terminalsWait: true)
+    }
+
     func setColorIntensityPercent(_ percent: Int) {
         var updated = preferences
         updated.colorIntensityPercent = percent

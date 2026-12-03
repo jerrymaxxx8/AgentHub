@@ -6,7 +6,7 @@ import Combine
 /// draws from its view's edge and already keeps the scroller's width free on the trailing side; for a terminal that
 /// doesn't, the margin keeps that width free; see `TabTerminalView.trailingMarginWidth`.
 final class TerminalInsetView: NSView {
-    static let insets = NSEdgeInsets(top: 6, left: 16, bottom: 6, right: 0)
+    static let insets = NSEdgeInsets(top: 10, left: 20, bottom: 10, right: 6)
 
     let terminalView: any TabTerminalView
     /// The terminal is on screen in its window: full width or as either half of a split. While it is, and the window
@@ -20,14 +20,26 @@ final class TerminalInsetView: NSView {
     var takesKeyboardInWindow = false
     /// Cancelled when the view goes away, so no `deinit` is needed.
     private var windowObservations: Set<AnyCancellable> = []
+    private var maximumWidthSubscription: AnyCancellable?
+    private var maximumWidth: CGFloat?
 
-    init(terminalView: any TabTerminalView) {
+    init(terminalView: any TabTerminalView, appearanceStore: TerminalAppearanceStore = .shared) {
         self.terminalView = terminalView
+        self.maximumWidth = appearanceStore.terminalPreferences.maximumWidth.map { CGFloat($0) }
         super.init(frame: terminalView.frame)
         wantsLayer = true
         addSubview(terminalView)
         terminalView.frame = terminalFrame
         terminalView.onBackgroundColorChange = { [weak self] in self?.needsDisplay = true }
+        maximumWidthSubscription = appearanceStore.$terminalPreferences
+            .map(\.maximumWidth)
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] width in
+                guard let self else { return }
+                maximumWidth = width.map { CGFloat($0) }
+                updateTerminalFrame()
+            }
     }
 
     /// A tab moved to another window follows that window's minimizing instead.
@@ -65,13 +77,40 @@ final class TerminalInsetView: NSView {
     required init?(coder: NSCoder) { fatalError("TerminalInsetView is created in code") }
 
     private var terminalFrame: NSRect {
+        Self.terminalFrame(
+            in: bounds,
+            maximumWidth: maximumWidth,
+            trailingMarginWidth: terminalView.trailingMarginWidth
+        )
+    }
+
+    static func terminalFrame(
+        in bounds: NSRect,
+        maximumWidth: CGFloat?,
+        trailingMarginWidth: CGFloat
+    ) -> NSRect {
         let insets = Self.insets
+        let availableWidth = max(0, bounds.width - insets.left - insets.right - trailingMarginWidth)
+        let targetWidth: CGFloat
+        if let maximumWidth, maximumWidth > 0, availableWidth > maximumWidth {
+            targetWidth = floor(maximumWidth)
+        } else {
+            targetWidth = availableWidth
+        }
+        let extraHorizontalSpace = max(0, availableWidth - targetWidth)
         return NSRect(
-            x: insets.left,
+            x: insets.left + floor(extraHorizontalSpace / 2),
             y: insets.bottom,
-            width: max(0, bounds.width - insets.left - insets.right - terminalView.trailingMarginWidth),
+            width: targetWidth,
             height: max(0, bounds.height - insets.top - insets.bottom)
         )
+    }
+
+    private func updateTerminalFrame() {
+        guard terminalView.superview === self else { return }
+        let frame = terminalFrame
+        guard terminalView.frame != frame else { return }
+        terminalView.frame = frame
     }
 
     override var wantsUpdateLayer: Bool { true }
@@ -82,14 +121,18 @@ final class TerminalInsetView: NSView {
 
     /// A tab moved to another window takes its terminal into that window's inset view.
     override func resizeSubviews(withOldSize oldSize: NSSize) {
-        guard terminalView.superview === self else { return }
-        terminalView.frame = terminalFrame
+        updateTerminalFrame()
     }
 
     /// A click in the margin puts the keyboard in the terminal, as a click on its text does.
     override func mouseDown(with event: NSEvent) {
         terminalView.onFocus?()
         window?.makeFirstResponder(terminalView)
+    }
+
+    /// Forward scrolling over the breathing margins so the terminal scrolls smoothly anywhere in the pane.
+    override func scrollWheel(with event: NSEvent) {
+        terminalView.scrollWheel(with: event)
     }
 
     /// So does a right-click there, which shows the terminal's menu.
