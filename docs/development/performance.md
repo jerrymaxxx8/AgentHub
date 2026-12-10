@@ -6,7 +6,7 @@ This page tracks known responsiveness problems, the evidence for each, and what 
 
 ## Local Agent platform notification measurements, 28 November 2026
 
-Build `8d3d849b` removes the Dock badge's one-second timer. It updates the badge on session events and app activation. The existing CLI activity checks continue at their usual interval. Unread indicators stay in memory.
+Build `5526b6d9` removes the Dock badge's one-second timer. It updates the badge on session events and app activation. The existing CLI activity checks continue at their usual interval. Unread indicators stay in memory.
 
 The previously installed app and the new release build each ran separately in the background on the same Apple Silicon Mac. Each row covers 60 seconds per version. Three disposable tmux sessions reported Claude activity. Both apps read all three status files. In the last row the fixtures changed status every six seconds. CPU is the app process's share of one core, derived from Mach CPU time.
 
