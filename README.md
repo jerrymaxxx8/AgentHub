@@ -1,136 +1,116 @@
-<p align="center">
-  <img src="Branding/PNG/app-icon-256.png" width="96" height="96" alt="JustSessions macOS app icon">
-</p>
+<div align="center">
 
-<h1 align="center">JustSessions</h1>
+<img src="Branding/AgentHub/AppIcon_1024x1024.png" width="96" alt="AgentHub icon">
 
-<p align="center">
-  <b>Nothing extra. Just sessions.</b><br>
-  Multiple agents, all your sessions in one place. Your familiar command line, with native tabs.
-</p>
+# AgentHub
 
-<p align="center">
-  <a href="https://github.com/yangzichao/JustSessions/releases/latest/download/JustSessions.dmg"><img src="https://img.shields.io/badge/Download-JustSessions.dmg-15171C?style=for-the-badge&logo=apple&logoColor=white" alt="Download JustSessions for macOS"></a>
-</p>
+**All your Claude Code, Codex and Antigravity sessions in one native Mac app, with attention badges, long-session comfort and a build that needs no Xcode.**
 
-<p align="center">
-  <a href="https://github.com/yangzichao/JustSessions/releases/latest"><img src="https://img.shields.io/github/v/release/yangzichao/JustSessions?label=release" alt="Latest release"></a>
-  <a href="https://github.com/yangzichao/JustSessions/releases"><img src="https://img.shields.io/github/downloads/yangzichao/JustSessions/total" alt="Total downloads"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14 or later">
-  <img src="https://img.shields.io/badge/Apple%20Silicon-arm64-black" alt="Apple Silicon">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/yangzichao/JustSessions" alt="MIT license"></a>
-</p>
+A personal build of [JustSessions](https://github.com/yangzichao/JustSessions) 1.3.4.
 
-For people who prefer the command line. JustSessions adds a native Mac workspace around your existing CLIs. Keep their terminal interface, configuration, and provider authentication.
+[![Based on JustSessions 1.3.4](https://img.shields.io/badge/based%20on-JustSessions%201.3.4-0969da)](https://github.com/yangzichao/JustSessions/tree/b09d7880bf3e)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-1f2328?logo=apple&logoColor=white)](#build-and-install)
+[![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-6e7781)](#build-and-install)
+[![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](Package.swift)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](LICENSE)
 
-[Website](https://yangzichao.github.io/JustSessions/) · [Guide](https://yangzichao.github.io/JustSessions/guide.html) · [Compare](https://yangzichao.github.io/JustSessions/compare.html) · [Download](#download) · [Supported CLIs](#supported-clis) · [Documentation](docs/README.md)
+**English** · [简体中文](README_zh.md)
 
-## Multiple agents. One project.
+[At a glance](#at-a-glance) · [What changed](#what-changed) · [Build and install](#build-and-install) · [Upstream](#relationship-to-upstream)
 
-**Claude Code · Codex CLI · Antigravity CLI · Kiro CLI · OpenCode · Pi**
+</div>
 
-- Group sessions from different agents under the same project.
-- Search projects and sessions, down to the text of their messages; pin and rename favorites.
-- List subagents' sessions under the session that started them, once turned on in Settings.
-- Hide the sessions of a CLI you don't use by unticking it in Settings.
-- Start or resume a session in its original CLI and project folder.
+---
 
-![The real Claude Code CLI running in JustSessions, with the Projects sidebar grouping two Claude Code sessions, Codex, OpenCode, and Pi under one project](docs/images/native-terminal.jpg)
+[JustSessions](https://github.com/yangzichao/JustSessions) is a native macOS app that finds, reads and resumes the sessions of command-line coding agents, with embedded terminals, tmux and SSH. **AgentHub** is JustSessions 1.3.4 plus 20 changes made for daily use with several agents at once. It has its own name, icon and bundle identifier, so it runs beside JustSessions and never updates itself to it.
 
-## New. Resume. Delete.
+Everything else (supported CLIs, tabs, split view, SSH, search, settings) works as in JustSessions 1.3.4. See the [original README](https://github.com/yangzichao/JustSessions/blob/b09d7880bf3e/README.md) and the guides in [`docs/`](docs/README.md).
 
-- Start with any installed agent.
-- Read a conversation, then resume in its original CLI.
-- Delete saved sessions from the app.
+## At a glance
 
-![JustSessions' conversation reader, with reading controls and sessions grouped by project and machine](docs/images/session-overview.jpg)
+| Area | JustSessions 1.3.4 | AgentHub |
+| :-- | :-- | :-- |
+| Seeing what needs you | Notifications and unread marks | Also a Dock badge counting the sessions that need you, and **Mark as Read** |
+| Codex history | Plain `.jsonl` threads | Also threads Codex compressed to `.jsonl.zst`, with their subagents; Guardian review threads are hidden |
+| Claude Code titles | Titles from the transcript | Also Claude Code's AI titles, updated live, with a fallback to the first prompt |
+| Sub-agents run by agent-bridge | Listed as separate sessions | Nested under the Claude Code session that started them |
+| Long runs | The Mac may go to sleep while an agent works | Optional: keep the Mac awake while a session is working |
+| Reading comfort | Built-in themes | **Soft Slate** theme, tab bar colour, centred maximum terminal width |
+| Building | Needs Xcode | Builds with only the Command Line Tools |
 
-[Reading controls](docs/guides/session-management.md#preview-before-you-resume) cover text size, images, history paging, bookmarks with labels and tags (also from a tab, and searchable across sessions), the conversation map beside CLI tabs, and search limits.
+## What changed
 
-## Work on any host.
+### Attention: see which session needs you
 
-- Local and SSH projects in one sidebar.
-- Browse history and resume remotely.
-- Your code and CLI stay on the remote machine.
+- **Dock badge.** While AgentHub is in the background, its Dock icon counts the sessions that called for your attention: a finished turn or a request for input. The count clears when you switch back. It has its own switch, *Settings → General → Show a Dock badge*, separate from notifications.
+- **Mark as Read.** *Mark as Read* in the session and tab menus clears a session's unread mark without opening it.
+- **Event-driven updates.** Badges update when sessions change or the app gains focus, instead of on a one-second timer. Background CPU use stayed at the same level ([measurements](docs/development/performance.md)).
+- **Dock click.** Clicking the Dock icon reopens or restores the workspace window.
 
-![JustSessions displaying a Claude Code conversation on the dev-desktop SSH host alongside local projects and a build server](docs/images/remote-desktop-sessions.jpg)
+### Sessions: find more of them, with better titles
 
-Add a `~/.ssh/config` alias or `user@hostname` with `rsync` and the CLI installed. A host that asks for a password or a code logs in with **Connect…**. **Disconnect** in a host's **⋯** leaves it alone, sessions still listed, until you choose **Connect**. A host that needs you to sign in again every so often can run a **Sign-in command…** that asks for its PIN or code in a dialog. Session history is cached on your Mac. [SSH setup](docs/guides/session-management.md#ssh-hosts).
+- **Compressed Codex threads.** Codex compresses older threads to `.jsonl.zst`. AgentHub lists them, with their subagents, through a bundled zstd decompressor. It also reads the later segments of a compressed thread and limits memory while decompressing.
+- **Codex Guardian reviews hidden.** Threads that Codex's Guardian runs to review another thread's approval request are not listed as sessions.
+- **Antigravity.** Sessions stay listed while the CLI is writing to them. Idle conversations whose WAL-mode database has no `-shm` file are now read, by opening them as immutable.
+- **Claude Code titles.** AgentHub picks up the titles Claude Code generates and follows them as they change, falling back to the first prompt.
+- **Renames.** A newer rename, whether made in the CLI or in the app, replaces an older one.
+- **agent-bridge.** agent-bridge, a Claude Code plugin, runs Codex and Antigravity as sub-agents in their own sessions. Those sessions now appear under the chevron of the Claude Code session that dispatched them. They keep full session rows: they can be resumed, renamed, pinned, archived and deleted.
+- **Past week first.** A new window opens on the past week's sessions; the filter menu still shows all of them.
 
-**Upgrading to 1.3.2:** some SSH hosts need a fresh connection before their cached history appears again. Remote history is not deleted. [Upgrade details](docs/guides/session-storage.md#upgrading-to-132).
+### Comfort: long sessions and long days
 
-## Close a tab. Keep the work.
+- **Prevent idle sleep.** *Settings → General → Prevent idle sleep while a session is working* keeps the Mac awake while any session is actively working, including background tmux sessions. The display still sleeps as usual, and the Mac sleeps normally once every session is idle, waiting for input or closed, or when you close the lid.
+- **Soft Slate theme.** A low-contrast grey theme, with matching terminal colours and a darker bright-black for prompt bars in dark ANSI schemes.
+- **Tab bar colour.** The tab bar colour can be customised, and the app's text colour is applied to the terminals.
+- **Terminal width.** *Settings → Appearance → Terminal width* limits how wide terminal text grows and centres it with equal margins. Narrow windows and split views still fill their space; drag the slider all the way right for full width.
 
-- Close the tab → choose [**Keep running**](docs/images/tmux-close-choice.jpg).
-- Quit the app. The CLI stays alive in tmux.
-- Click the session to reattach to the same process.
+### Identity and build
 
-![JustSessions reattached to the same tmux-backed Claude Code CLI after closing its tab, with a local file-indexing task still progressing](docs/images/tmux-keep-running.jpg)
+- **AgentHub identity.** The app is named AgentHub, with its own app and sidebar icons and the bundle identifier `local.agent-platform`. Update checks are off, so it is never replaced by JustSessions. The executable inside the app is still called `JustSessions`.
+- **No Xcode needed.** The app builds with only the Command Line Tools. Compiled resources that need Xcode (a Metal shader and Ghostty's translations) and the tmux runtime are taken from the official 1.3.4 app and kept in [`build-support/`](build-support).
 
-The packaged app includes tmux for this Mac. Install tmux on each SSH host to survive disconnects there. Keep the machine awake. Plain shell tabs do not use tmux. [Terminal persistence](docs/guides/session-storage.md#terminal-persistence).
+## Build and install
 
-## Tabs like Chrome. Split view.
+**Requirements:** an Apple Silicon Mac with macOS 14 or later, and the Command Line Tools (`xcode-select --install`). A full Xcode is not needed.
 
-- Create, switch, and group tabs by project.
-- Use **Open tabs** for a vertical list of your terminals.
-- Automatically reopen tabs on launch.
-- Keep an agent and shell side by side; drag the divider to resize.
-- Press **⌥⌘N** to choose a tab to show beside the current one.
+```sh
+git clone https://github.com/jerrymaxxx8/AgentHub.git
+cd AgentHub
 
-![JustSessions Open tabs sidebar with six tabs under one project, alongside the real Claude Code CLI and a project shell displaying Git diff in split view](docs/images/split-terminal.jpg)
+# 1. Fetch the Swift packages (the build cache in .build/ takes several GB)
+swift package resolve
 
-Tab recovery is controlled in **Settings → General**; split layouts reopen as separate tabs. [Tabs and split view](docs/guides/session-management.md#resume-branch-and-start-sessions).
+# 2. Patch two packages so they build without Xcode
+git -C .build/checkouts/libghostty-spm apply "$PWD/build-support/dependency-patches/libghostty-spm.patch"
+git -C .build/checkouts/SwiftTerm apply "$PWD/build-support/dependency-patches/SwiftTerm.patch"
 
-## Lightweight by design
+# 3. Build the app
+./Scripts/build-app-local.sh "$PWD/dist/AgentHub.app"
+```
 
-- **Native SwiftUI + SwiftTerm.** A Mac app with an AppKit terminal, or Ghostty's GPU-drawn one as a setting.
-- **No import or new account.** Reads the history your CLIs already create.
-- **No conversation uploads.** JustSessions reads existing CLI history; your CLIs still communicate with their providers.
-- **Free and open source.** MIT licensed; your CLI provider’s charges still apply.
+Then quit AgentHub, replace `/Applications/AgentHub.app` with `dist/AgentHub.app`, and open it again. Your tmux tabs keep running while the app is closed and reconnect when it reopens. Preferences carry over because the bundle identifier stays the same.
 
-Choose system, English, or Chinese for the interface. Set app themes, the interface size, terminal fonts and colors, or import iTerm2 colors. Claude Code, Codex, Antigravity, Pi, OpenCode, and Kiro CLI sessions, on this Mac and on SSH hosts, notify when a turn finishes; all but Kiro CLI also notify when they need your input. [Settings and notifications](docs/guides/session-management.md).
+<details>
+<summary><b>Build notes</b></summary>
 
-## Download
+- The build script signs the app ad hoc and shows the commit it was built from as the version, for example `1.3.4-20-g0500f20f`.
+- With only the Command Line Tools, the script builds against the macOS 26 SDK that they also install. In the macOS 27 SDK, SwiftUI's `@State` is a macro, and the Command Line Tools have no SwiftUI macro plugins, so the build would otherwise fail with `plugin for module 'SwiftUIMacros' not found`. Set `SDKROOT` to choose an SDK yourself.
+- `AGENT_PLATFORM_OFFICIAL_RESOURCES` points the script at another copy of the official resources.
+- The upstream `make` targets build JustSessions, not AgentHub, and need Xcode.
 
-**macOS 14+ · Apple Silicon · A supported CLI installed and signed in**
+</details>
 
-1. Download **[JustSessions.dmg](https://github.com/yangzichao/JustSessions/releases/latest/download/JustSessions.dmg)**, Developer ID signed and notarized by Apple.
-2. Drag **JustSessions** into **Applications** and launch it.
-3. Choose a session in **Projects**, then double-click or press **Resume**.
+## Relationship to upstream
 
-Updates arrive through Sparkle; check manually in **Settings → General**. [Getting started](docs/guides/getting-started.md).
+- **Base.** AgentHub starts from JustSessions [v1.3.4](https://github.com/yangzichao/JustSessions/tree/b09d7880bf3e) (commit `b09d7880`, 11 November 2026).
+- **Newer JustSessions releases.** Changes after 1.3.4 are not included. JustSessions is actively developed, so check its [release notes](https://yangzichao.github.io/JustSessions/release-notes.html) for features that may be worth merging.
+- **Branches.**
+  - `agent-platform` is the default branch and holds AgentHub.
+  - `main` mirrors upstream JustSessions and is not modified.
+- **Bug reports.** AgentHub is unofficial. Please report problems with these changes here, not to JustSessions.
 
-## Supported CLIs
+## License and credits
 
-| Capability | Claude Code | OpenAI Codex CLI | Google Antigravity CLI | Kiro CLI | OpenCode | Pi |
-| --- | --- | --- | --- | --- | --- | --- |
-| Browse, search, and resume local sessions | Yes | Yes | Yes | Yes | Yes | Yes |
-| Read a conversation preview | Yes | Yes | Yes | Yes | Yes | Yes |
-| Branch a conversation from the app | Yes | Yes | Use `/fork` inside the CLI | Use `/rewind` inside the CLI | Yes | Yes |
-| Browse and manage sessions over SSH | Yes | Yes | Yes | Yes | Yes | Yes |
-| Delete sessions from the app | Yes | Yes | Yes | Yes | Yes | Yes |
+JustSessions is developed by [Zichao Yang](https://github.com/yangzichao) and released under the [MIT License](LICENSE). AgentHub keeps that license and its copyright notice. The changes listed above were made by jerrymaxxx8 in November and December 2026.
 
-New session menus offer only installed CLIs. See the [storage guide](docs/guides/session-storage.md#session-locations) for discovery paths and deletion requirements.
-
-Search matches project names and paths, session titles, session IDs, and message text: what you wrote, the CLI's replies, and tool call summaries. **Branch** forks a conversation; it does not create a Git branch.
-
-## Documentation and development
-
-Build locally with `make`; the app is written to `dist/JustSessions.app`. Use `make dev` to build and open it, or `make help` for other commands.
-
-- [Getting started](docs/guides/getting-started.md)
-- [Session management](docs/guides/session-management.md): tabs, split view, shortcuts, SSH, notifications, and settings.
-- [Session storage and privacy](docs/guides/session-storage.md)
-- [Build and release](docs/development/build-and-release.md) · [Source layout](docs/development/source-layout.md)
-- [Website development and traffic](docs/development/website.md) · [Counting update checks](docs/development/update-checks.md)
-- [All documentation](docs/README.md) · [Release notes](https://yangzichao.github.io/JustSessions/release-notes.html)
-
-See [Contributing](CONTRIBUTING.md) for setup and pull requests. Run `make verify` on the final commit and include the results in the PR template. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-
-[Security reports](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [Report a bug or suggest a feature](https://github.com/yangzichao/JustSessions/issues/new/choose)
-
-For in-app help, open **Settings → Help**. Send feedback or report an issue from **Settings → General**, or the [website Guide](https://yangzichao.github.io/JustSessions/guide.html#feedback).
-
-## License
-
-[MIT](LICENSE). The embedded terminal uses [Ghostty](https://github.com/ghostty-org/ghostty) through [libghostty-spm](https://github.com/Lakr233/libghostty-spm), and [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), each under its MIT license; the app includes the licenses of everything Ghostty's library links, apart from the few its [notice](Branding/ThirdParty/Ghostty/README.md) lists as not collected. Terminals draw Nerd Font icons with Symbols Nerd Font Mono from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), which the app includes with its license and the licenses of its icon sets.
+`build-support/` contains files from the official JustSessions 1.3.4 app: the tmux runtime, with the licenses of tmux, libevent, ncurses and utf8proc in `build-support/official-resources/Tmux/licenses/`, a compiled SwiftTerm shader (MIT), and Ghostty's translations (MIT). The bundled zstd decompressor in `Sources/CZstd` is BSD-licensed. For the third-party licenses the app ships, see the License section of the [original README](https://github.com/yangzichao/JustSessions/blob/b09d7880bf3e/README.md#license).
