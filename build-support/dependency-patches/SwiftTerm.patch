@@ -1,0 +1,16 @@
+diff --git a/Package.swift b/Package.swift
+index 428240e..1c3eabb 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -105,10 +105,7 @@ let targets: [Target] = [
+ //            .product(name: "Subprocess", package: "swift-subprocess", condition: .when(platforms: [.macOS, .linux]))
+ //        ],
+         path: "Sources/SwiftTerm",
+-        exclude: platformExcludes + ["Mac/README.md"],
+-        resources: [
+-            .process("Apple/Metal/Shaders.metal")
+-        ],
++        exclude: platformExcludes + ["Mac/README.md", "Apple/Metal/Shaders.metal"],
+         plugins: [
+             .plugin(name: "SwiftTermBuildInfoPlugin")
+         ]

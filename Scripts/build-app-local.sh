@@ -3,8 +3,15 @@ set -euo pipefail
 
 project_directory="${0:A:h:h}"
 cd "$project_directory"
-# Local build without Xcode: the official v1.3.4 build's compiled resources and tmux runtime, kept beside the repo.
-official_resources="${AGENT_PLATFORM_OFFICIAL_RESOURCES:-${project_directory:h}/build-support/official-resources}"
+# Local build without Xcode: the official v1.3.4 build's compiled resources and tmux runtime, kept in build-support/.
+official_resources="${AGENT_PLATFORM_OFFICIAL_RESOURCES:-$project_directory/build-support/official-resources}"
+# The Command Line Tools have no SwiftUI macro plugins, and in the macOS 27 SDK SwiftUI's @State is a macro, so the
+# build fails with "plugin for module 'SwiftUIMacros' not found". Build against the macOS 26 SDK that the Command Line
+# Tools also install, unless SDKROOT is set or a full Xcode is selected.
+command_line_tools_sdk=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk
+if [[ -z "${SDKROOT:-}" && "$(xcode-select -p)" == /Library/Developer/CommandLineTools* && -d "$command_line_tools_sdk" ]]; then
+    export SDKROOT="$command_line_tools_sdk"
+fi
 # The release workflow sets APP_VERSION from the tag and APP_BUILD_NUMBER from its run. A local build shows the commit
 # it was built from, such as 1.1.0-3-gf45492c, read before this script generates any files. Its build number 0 is
 # older than every release, so Check for updates still offers the latest one, but automatic checks are off by default:
