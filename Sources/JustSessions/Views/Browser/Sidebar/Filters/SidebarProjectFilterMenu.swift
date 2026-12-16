@@ -15,8 +15,40 @@ struct SidebarProjectFilterMenu: View {
     let archivedSessionCount: Int
     @Environment(\.self) private var environment
 
+    static let defaultRecencyFilter: SessionRecencyFilter = .all
+    static let defaultProviderFilter: ConversationProviderFilter = .all
+    static let defaultStatusFilter: SessionStatusFilter = .all
+    static let defaultArchiveFilter: SessionArchiveFilter = .showArchived
+
+    static func isFiltering(
+        recencyFilter: SessionRecencyFilter,
+        providerFilter: ConversationProviderFilter,
+        statusFilter: SessionStatusFilter,
+        archiveFilter: SessionArchiveFilter
+    ) -> Bool {
+        recencyFilter != defaultRecencyFilter
+            || providerFilter.provider != nil
+            || statusFilter != defaultStatusFilter
+            || archiveFilter != defaultArchiveFilter
+    }
+
+    static func hasNonProviderFilter(
+        recencyFilter: SessionRecencyFilter,
+        statusFilter: SessionStatusFilter,
+        archiveFilter: SessionArchiveFilter
+    ) -> Bool {
+        recencyFilter != defaultRecencyFilter
+            || statusFilter != defaultStatusFilter
+            || archiveFilter != defaultArchiveFilter
+    }
+
     private var isFiltering: Bool {
-        recencyFilter != .all || providerFilter.provider != nil || statusFilter != .all || archiveFilter != .hideArchived
+        Self.isFiltering(
+            recencyFilter: recencyFilter,
+            providerFilter: providerFilter,
+            statusFilter: statusFilter,
+            archiveFilter: archiveFilter
+        )
     }
 
     private var showsArchived: Binding<Bool> {
@@ -67,17 +99,17 @@ struct SidebarProjectFilterMenu: View {
             .pickerStyle(.inline)
             .labelsHidden()
             Divider()
-            // Archived sessions stay out of the list until asked for, like archived projects.
+            // Archived sessions are shown by default; unchecking filters them out.
             Toggle(isOn: showsArchived) {
                 Text("Show archived") + Text(verbatim: " · \(archivedSessionCount.formatted())")
             }
             if isFiltering {
                 Divider()
                 Button("Clear filters") {
-                    recencyFilter = .all
-                    providerFilter = .all
-                    statusFilter = .all
-                    archiveFilter = .hideArchived
+                    recencyFilter = Self.defaultRecencyFilter
+                    providerFilter = Self.defaultProviderFilter
+                    statusFilter = Self.defaultStatusFilter
+                    archiveFilter = Self.defaultArchiveFilter
                 }
             }
         } label: {
@@ -98,7 +130,8 @@ struct SidebarProjectFilterMenu: View {
         )
         .overlay(alignment: .topTrailing) {
             // The tool's icon takes the chip, so a dot tells that another filter is on too.
-            if recencyFilter == .recent || statusFilter != .all || archiveFilter != .hideArchived, filteredProvider != nil {
+            if Self.hasNonProviderFilter(recencyFilter: recencyFilter, statusFilter: statusFilter, archiveFilter: archiveFilter),
+               filteredProvider != nil {
                 Circle().fill(.foreground).frame(width: InterfaceScale.points(4), height: InterfaceScale.points(4))
             }
         }

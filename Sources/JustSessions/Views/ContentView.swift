@@ -8,11 +8,11 @@ struct ContentView: View {
     @StateObject private var storeHolder: StoreHolder
     private var store: ConversationStore { storeHolder.store }
     @State private var searchText = ""
-    /// Agent platform: each window opens on the past week's sessions; the filter menu switches to all of them.
-    @State private var recencyFilter: SessionRecencyFilter = .recent
+    /// AgentHub: each window opens on all sessions across all time and tools, including archived ones.
+    @State private var recencyFilter: SessionRecencyFilter = .all
     @State private var providerFilter: ConversationProviderFilter = .all
     @State private var statusFilter: SessionStatusFilter = .all
-    @State private var archiveFilter: SessionArchiveFilter = .hideArchived
+    @State private var archiveFilter: SessionArchiveFilter = .showArchived
     @State private var renamingConversation: Conversation?
     @State private var renamingProject: ProjectConversationGroup?
     /// How many times a Rename dialog opened; see `RenameDialogs.openCount`.

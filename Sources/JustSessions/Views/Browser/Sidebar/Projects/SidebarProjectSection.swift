@@ -19,8 +19,8 @@ struct SidebarProjectSection: View {
     let showsSubagents: Bool
     /// Which sessions show their subagents' sessions under them.
     let subagentRows: SidebarSubagentRows
-    /// Listed sessions agent-bridge dispatched, by the session that dispatched them (DSC-58). Listed under it whether or
-    /// not subagents show, each with a full session row: it resumes, renames, and deletes like any session.
+    /// Listed sessions agent-bridge dispatched, by the session that dispatched them (DSC-58). Listed under it while
+    /// subagents show, each with a full session row: it resumes, renames, and deletes like any session.
     var dispatchedChildrenByParentID: [String: [Conversation]] = [:]
     let onToggleSubagents: (Conversation) -> Void
     let messageMatches: [String: SessionMessageMatch]
@@ -248,13 +248,10 @@ struct SidebarProjectSection: View {
         rows.map { SidebarPinDrag.Row.session($0, pinnedItems: store.pinnedItems) }
     }
 
-    private func listedSubagents(of conversation: Conversation) -> [Conversation] {
-        showsSubagents ? store.subagents(of: conversation) : []
-    }
-
-    /// The sessions listed under `conversation`: its subagents' while they show, and those it dispatched, newest first.
+    /// The sessions listed under `conversation`: its subagents' and those it dispatched, newest first, while subagents show.
     private func listedChildren(of conversation: Conversation) -> [Conversation] {
-        let subagents = listedSubagents(of: conversation)
+        guard showsSubagents else { return [] }
+        let subagents = store.subagents(of: conversation)
         guard let dispatched = dispatchedChildrenByParentID[conversation.id], !dispatched.isEmpty else { return subagents }
         guard !subagents.isEmpty else { return dispatched }
         return (subagents + dispatched).sorted { $0.updatedAt > $1.updatedAt }

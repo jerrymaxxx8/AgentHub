@@ -35,8 +35,8 @@ struct SidebarProjectRow: View {
 
         HStack(spacing: 0) {
             Button(action: onToggleExpansion) {
-                Image(systemName: "chevron.right")
-                    .font(ThemeFont.glyph(.small, weight: .bold))
+                Image(systemName: "arrowtriangle.right.fill")
+                    .font(ThemeFont.glyph(.statusDot))
                     .foregroundStyle(ThemePalette.tertiaryText)
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
                     .animation(ThemeMotion.disclosure, value: isExpanded)
@@ -68,7 +68,13 @@ struct SidebarProjectRow: View {
             sessionCountOrHoverActions
                 .padding(.trailing, 8)
         }
-        .background(SidebarRowBackground(isSelected: isSelected, isHovered: hovered))
+        .background(
+            SidebarRowBackground(
+                isSelected: isSelected,
+                isHovered: hovered,
+                constantFill: AnyShapeStyle(ThemePalette.trackFill)
+            )
+        )
         .onHover { isHovered = $0 }
         .contextMenu { menuItems }
     }
