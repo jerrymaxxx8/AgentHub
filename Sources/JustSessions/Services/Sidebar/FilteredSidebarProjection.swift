@@ -48,7 +48,9 @@ struct FilteredSidebarProjection {
 
     init(inputs: Inputs, projection: SidebarProjection, title: (Conversation) -> String) {
         self.inputs = inputs
-        let toolConversations = projection.conversations.filter { inputs.providerFilter.includes($0.provider) }
+        let toolConversations = projection.conversations.filter {
+            inputs.providerFilter.includes($0.provider) && !inputs.dispatchLinks.isHidden($0)
+        }
         archivedSessionCount = toolConversations.filter { inputs.archived.isArchived(conversationID: $0.id) }.count
         let countedConversations = toolConversations.filter { inputs.archiveFilter.includes($0, archived: inputs.archived) }
         allSessionCount = countedConversations.count
@@ -74,9 +76,14 @@ struct FilteredSidebarProjection {
             title: title,
             messageMatchConversationIDs: inputs.messageMatchConversationIDs
         )
-        listedConversationIDs = Set(searchedProjects.lazy.flatMap(\.conversations).map(\.id))
         let nesting = DispatchedSessionNesting.nest(searchedProjects, links: inputs.dispatchLinks)
         projects = nesting.projects
         dispatchedChildrenByParentID = nesting.childrenByParentID
+        listedConversationIDs = Set(
+            searchedProjects.lazy
+                .flatMap(\.conversations)
+                .filter { !inputs.dispatchLinks.isHidden($0) }
+                .map(\.id)
+        )
     }
 }
