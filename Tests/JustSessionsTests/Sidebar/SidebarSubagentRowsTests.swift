@@ -49,4 +49,18 @@ struct SidebarSubagentRowsTests {
 
         #expect(shown.map(\.id) == [first.id, second.id])
     }
+
+    @Test func collapseAllClearsEveryExpandedSession() {
+        var rows = SidebarSubagentRows()
+        rows.toggle(parent.id)
+        rows.toggle(first.id)
+        #expect(rows.isExpanded(parent.id))
+        #expect(rows.isExpanded(first.id))
+
+        rows.collapseAll()
+
+        #expect(!rows.isExpanded(parent.id))
+        #expect(!rows.isExpanded(first.id))
+        #expect(rows.rows(under: parent, subagents: subagents(of:)).isEmpty)
+    }
 }

@@ -233,6 +233,11 @@ struct ConversationSidebarView: View {
             isSidebarListFocused = false
             dismissSidebarSelection()
         }
+        .onChange(of: showsSubagents) { _, isShown in
+            if !isShown {
+                subagentRows.collapseAll()
+            }
+        }
         .onChange(of: store.terminalSessions.map(\.id)) { _, _ in
             expandProjectsWithOpenTerminals()
         }

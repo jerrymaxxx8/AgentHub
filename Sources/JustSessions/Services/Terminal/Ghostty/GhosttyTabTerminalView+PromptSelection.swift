@@ -6,9 +6,6 @@ import GhosttyTerminal
 /// there too; see `GhosttyTabTerminalView+ControlKeys`.
 extension GhosttyTabTerminalView: PromptSelectableTerminal {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if window?.firstResponder === self, SidebarSubagentShortcut.matches(event) {
-            return false
-        }
         if window?.firstResponder === self, PromptSelectionKeyAction.isSelectAll(event), promptSelection.selectPrompt() {
             return true
         }

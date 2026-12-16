@@ -814,8 +814,6 @@
 	<string>Hide sidebar (⌘B)</string>
 	<key>Hide subagent sessions of %@</key>
 	<string>Hide subagent sessions of %@</string>
-	<key>Hide subagents under the sessions that started them</key>
-	<string>Hide subagents under the sessions that started them</string>
 	<key>Hide the sidebar to give the terminal the whole window, and click again to bring it back. ⌘B does the same.</key>
 	<string>Hide the sidebar to give the terminal the whole window, and click again to bring it back. ⌘B does the same.</string>
 	<key>Hide until JustSessions opens again</key>
@@ -1502,6 +1500,8 @@
 	<string>Show explanation</string>
 	<key>Show in Other Window</key>
 	<string>Show in Other Window</string>
+	<key>Show or hide subagents under the sessions that started them</key>
+	<string>Show or hide subagents under the sessions that started them</string>
 	<key>Show sessions from</key>
 	<string>Show sessions from</string>
 	<key>Show sidebar</key>

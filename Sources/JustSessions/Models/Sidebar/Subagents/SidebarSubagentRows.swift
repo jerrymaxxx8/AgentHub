@@ -28,6 +28,10 @@ struct SidebarSubagentRows {
         }
     }
 
+    mutating func collapseAll() {
+        expandedConversationIDs.removeAll()
+    }
+
     /// The rows under `conversation`, in order, while it is expanded; none while it is collapsed. A subagent that names
     /// one of the sessions above it as its own subagent shows once.
     func rows(under conversation: Conversation, subagents: (Conversation) -> [Conversation]) -> [Row] {

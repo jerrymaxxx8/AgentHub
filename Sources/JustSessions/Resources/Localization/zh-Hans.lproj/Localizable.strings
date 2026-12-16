@@ -856,8 +856,6 @@
 	<string>隐藏侧栏（⌘B）</string>
 	<key>Hide subagent sessions of %@</key>
 	<string>隐藏 %@ 的子代理会话</string>
-	<key>Hide subagents under the sessions that started them</key>
-	<string>在启动子代理的会话下隐藏子代理</string>
 	<key>Hide the sidebar to give the terminal the whole window, and click again to bring it back. ⌘B does the same.</key>
 	<string>隐藏侧栏，让终端占满整个窗口；再点一次即可恢复。⌘B 也可以。</string>
 	<key>Hide until JustSessions opens again</key>
@@ -1552,6 +1550,8 @@
 	<string>查看说明</string>
 	<key>Show in Other Window</key>
 	<string>在另一个窗口中显示</string>
+	<key>Show or hide subagents under the sessions that started them</key>
+	<string>在启动子代理的会话下显示或隐藏子代理</string>
 	<key>Show sessions from</key>
 	<string>显示这些 CLI 的会话</string>
 	<key>Show sidebar</key>

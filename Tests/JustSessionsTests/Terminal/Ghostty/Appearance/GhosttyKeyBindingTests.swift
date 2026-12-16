@@ -56,8 +56,9 @@ struct GhosttyKeyBindingTests {
         ] + zip(1...9, [18, 19, 20, 21, 23, 22, 26, 28, 25]).map { number, keyCode in
             USKey(description: "Command-\(number)", keyCode: UInt16(keyCode), characters: "\(number)", modifierFlags: command)
         } + [
-            // SidebarToggleCommands and AppWideSheetCommands
+            // SidebarToggleCommands, SidebarSubagentCommands, and AppWideSheetCommands
             USKey(description: "Command-B", keyCode: 11, characters: "b", modifierFlags: command),
+            USKey(description: "Command-.", keyCode: 47, characters: ".", modifierFlags: command),
             USKey(description: "Command-,", keyCode: 43, characters: ",", modifierFlags: command),
             // The Edit menu
             USKey(description: "Shift-Command-Z", keyCode: 6, characters: "Z", modifierFlags: [.command, .shift]),
