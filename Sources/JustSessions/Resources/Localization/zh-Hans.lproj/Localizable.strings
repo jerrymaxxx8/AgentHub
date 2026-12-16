@@ -846,6 +846,8 @@
 	<string>隐藏对话地图</string>
 	<key>Hide Sidebar</key>
 	<string>隐藏侧栏</string>
+	<key>Hide Subagents</key>
+	<string>隐藏子代理</string>
 	<key>Hide or show the sidebar</key>
 	<string>隐藏或显示侧栏</string>
 	<key>Hide sidebar</key>
@@ -854,6 +856,8 @@
 	<string>隐藏侧栏（⌘B）</string>
 	<key>Hide subagent sessions of %@</key>
 	<string>隐藏 %@ 的子代理会话</string>
+	<key>Hide subagents under the sessions that started them</key>
+	<string>在启动子代理的会话下隐藏子代理</string>
 	<key>Hide the sidebar to give the terminal the whole window, and click again to bring it back. ⌘B does the same.</key>
 	<string>隐藏侧栏，让终端占满整个窗口；再点一次即可恢复。⌘B 也可以。</string>
 	<key>Hide until JustSessions opens again</key>
@@ -1534,6 +1538,8 @@
 	<string>显示对话地图</string>
 	<key>Show Sidebar</key>
 	<string>显示侧栏</string>
+	<key>Show Subagents</key>
+	<string>显示子代理</string>
 	<key>Show a Dock badge</key>
 	<string>显示 Dock 红点</string>
 	<key>Show a tip in the sidebar each time JustSessions opens</key>

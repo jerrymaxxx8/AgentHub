@@ -804,6 +804,8 @@
 	<string>Hide Conversation Map</string>
 	<key>Hide Sidebar</key>
 	<string>Hide Sidebar</string>
+	<key>Hide Subagents</key>
+	<string>Hide Subagents</string>
 	<key>Hide or show the sidebar</key>
 	<string>Hide or show the sidebar</string>
 	<key>Hide sidebar</key>
@@ -812,6 +814,8 @@
 	<string>Hide sidebar (⌘B)</string>
 	<key>Hide subagent sessions of %@</key>
 	<string>Hide subagent sessions of %@</string>
+	<key>Hide subagents under the sessions that started them</key>
+	<string>Hide subagents under the sessions that started them</string>
 	<key>Hide the sidebar to give the terminal the whole window, and click again to bring it back. ⌘B does the same.</key>
 	<string>Hide the sidebar to give the terminal the whole window, and click again to bring it back. ⌘B does the same.</string>
 	<key>Hide until JustSessions opens again</key>
@@ -1484,6 +1488,8 @@
 	<string>Show Conversation Map</string>
 	<key>Show Sidebar</key>
 	<string>Show Sidebar</string>
+	<key>Show Subagents</key>
+	<string>Show Subagents</string>
 	<key>Show a Dock badge</key>
 	<string>Show a Dock badge</string>
 	<key>Show a tip in the sidebar each time JustSessions opens</key>

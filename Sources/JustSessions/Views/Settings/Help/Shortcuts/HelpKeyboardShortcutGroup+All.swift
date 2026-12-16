@@ -41,6 +41,8 @@ extension HelpKeyboardShortcutGroup {
                 HelpKeyboardShortcut(keys: "⌘0", action: "Default size"),
             ]),
             HelpKeyboardShortcutGroup(title: "Sidebar", shortcuts: [
+                HelpKeyboardShortcut(keys: "⌘↑", action: "Show subagents under the sessions that started them"),
+                HelpKeyboardShortcut(keys: "⌘↓", action: "Hide subagents under the sessions that started them"),
                 HelpKeyboardShortcut(keys: [Text("⌘-click")], action: "Select several sessions or projects"),
                 HelpKeyboardShortcut(keys: [Text("⇧-click")], action: "Select a range"),
                 HelpKeyboardShortcut(keys: "Esc", action: "Clear the selection, or close search"),
